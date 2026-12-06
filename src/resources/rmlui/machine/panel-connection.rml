@@ -1,0 +1,62 @@
+<!--
+	Serial connection and controller identification.
+	Shared by the wizard's Connect step (as the manual fallback) and the Edit
+	dialog's Connection tab. Reads the `conn` model; the dialect list is the
+	backend's own (GrblDialect), with auto-detect as the default.
+-->
+<div class="hz-group">
+	<div class="hz-combo-backdrop" data-if="conn.any_open" data-event-click="close_combos"></div>
+	<div class="hz-group-head">
+		<div class="hz-group-title"><span>{{conn.heading}}</span></div>
+		<span class="hz-badge" data-attr-class="conn.badge_cls">{{conn.badge}}</span>
+	</div>
+	<div class="hz-group-body">
+		<div class="hz-t-section">{{conn.title}}</div>
+		<div class="hz-t-label" style="margin-top: 3dp; line-height: 17dp">{{conn.details}}</div>
+	</div>
+	<div class="hz-sep"></div>
+	<div class="hz-group-body">
+		<div class="hz-two">
+			<div class="hz-fill">
+				<div class="hz-field stacked">
+					<label class="hz-label" for="cn-port">Serial Port</label>
+					<div class="hz-control hz-combo">
+						<input id="cn-port" class="hz-input" type="text" data-value="conn.port" data-event-focus="close_combos"/>
+						<button class="hz-combo-btn" data-event-click="next_port"><span class="hz-select-arrow"></span></button>
+						<div class="hz-combo-menu" data-if="conn.port_open">
+							<div class="hz-combo-option" data-for="p : conn.ports" data-class-selected="p.selected" data-attrif-disabled="p.disabled" data-event-click="pick_port(it_index)">{{p.label}}</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="hz-fill">
+				<div class="hz-field stacked">
+					<label class="hz-label" for="cn-baud">Baud Rate</label>
+					<div class="hz-control hz-combo">
+						<input id="cn-baud" class="hz-input" type="text" data-value="conn.baud" data-event-focus="close_combos"/>
+						<button class="hz-combo-btn" data-event-click="next_baud"><span class="hz-select-arrow"></span></button>
+						<div class="hz-combo-menu" data-if="conn.baud_open">
+							<div class="hz-combo-option" data-for="b : conn.bauds" data-class-selected="b.selected" data-event-click="pick_baud(it_index)">{{b.label}}</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div style="display: flex; flex-direction: row; align-items: flex-end; margin-top: 12dp">
+			<div class="hz-fill" style="margin-right: 20dp">
+				<div class="hz-field stacked">
+					<label class="hz-label" for="cn-dial">Controller / Dialect</label>
+					<div class="hz-control hz-select">
+						<select id="cn-dial" data-value="conn.dialect">
+							<option value="auto">Auto-detect</option>
+							<option value="grbl-1.1">grbl 1.1</option>
+							<option value="grblhal">grblHAL</option>
+						</select>
+						<span class="hz-select-arrow"></span>
+					</div>
+				</div>
+			</div>
+			<button class="hz-btn primary" style="width: 130dp; flex: 0 0 auto" data-attrif-disabled="conn.busy" data-event-click="identify">{{conn.identify_label}}</button>
+		</div>
+	</div>
+</div>

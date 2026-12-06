@@ -1,0 +1,73 @@
+<!--
+	Macro: a named, typed step sequence for this machine. Fully editable
+	and validated here; running it against live hardware is a separate,
+	later feature (mac_run_disabled is always true -- see
+	PresetManagerScreen::rebuildMacroDetail()).
+-->
+<div class="hz-field"><label class="hz-label" for="pm-mac-name">Name</label><div class="hz-control"><input id="pm-mac-name" class="hz-input" type="text" data-value="mac.name"/></div></div>
+<div class="hz-field"><label class="hz-label" for="pm-mac-desc">Description</label><div class="hz-control"><input id="pm-mac-desc" class="hz-input" type="text" data-value="mac.description"/></div></div>
+
+<div class="hz-row hz-between" style="margin-top: 12dp">
+	<span class="hz-t-section">Steps</span>
+	<div class="hz-row">
+		<div class="hz-select" style="width: 190dp"><select aria-label="Step type to add" data-value="add_type" data-event-change="mac_add_type">
+			<option value="move">Movement</option>
+			<option value="goto">Go To Position</option>
+			<option value="power">Set Laser Power</option>
+			<option value="dwell">Dwell</option>
+			<option value="send">Send Command</option>
+			<option value="wait">Wait for Condition</option>
+		</select><span class="hz-select-arrow"></span></div>
+		<button class="hz-btn sm" style="margin-left: 8dp" data-event-click="mac_add_step">Add step</button>
+	</div>
+</div>
+
+<div style="margin-top: 10dp">
+	<div style="display: flex; flex-direction: row; align-items: center; padding: 6dp 8dp; margin-bottom: 4dp; border-radius: 4dp; border-width: 1dp" data-for="st : mac_steps" data-style-border-color="st.border" data-style-background-color="st.background">
+		<label class="hz-check" style="margin-right: 8dp"><input type="checkbox" aria-label="Enable step {{st.n}}" data-attrif-checked="st.enabled" data-event-change="mac_toggle_step(it_index)"/><span class="hz-check-box"><span class="hz-mark"></span></span></label>
+		<button class="hz-fill" style="display: flex; flex-direction: row; align-items: center; background-color: transparent; padding: 0dp; text-align: left; min-width: 0dp" data-event-click="mac_select_step(it_index)">
+			<span class="hz-t-hint" style="width: 20dp">{{st.n}}</span>
+			<span class="{{st.kind_cls}}" style="width: 104dp; text-align: center">{{st.kind}}</span>
+			<span class="hz-fill" style="margin-left: 10dp; font-size: 12dp" data-style-color="st.color">{{st.summary}}</span>
+		</button>
+		<button class="hz-btn ghost sm" aria-label="Move step up" data-attrif-disabled="st.up_off" data-event-click="mac_move_up(it_index)">&#8593;</button>
+		<button class="hz-btn ghost sm" aria-label="Move step down" data-attrif-disabled="st.down_off" data-event-click="mac_move_down(it_index)">&#8595;</button>
+		<button class="hz-btn ghost sm" data-event-click="mac_duplicate_step(it_index)">Copy</button>
+		<button class="hz-btn ghost sm" data-event-click="mac_remove_step(it_index)">Remove</button>
+	</div>
+	<div class="hz-t-label" data-if="mac_no_steps">No steps yet. Add one above.</div>
+</div>
+
+<div class="hz-group" style="margin-top: 10dp" data-if="mac_has_step">
+	<div class="hz-group-head"><div class="hz-group-title">{{mac_step_header}}</div><span class="{{mac_step_class_cls}}">{{mac_step_class_label}}</span></div>
+	<div class="hz-group-body">
+		<div class="hz-row hz-top" data-if="mac_is_move">
+			<div class="hz-fill" style="margin-right: 12dp"><div class="hz-field stacked"><span class="hz-label">Axis</span><div class="hz-control hz-select"><select aria-label="Axis" data-value="se.axis"><option value="X">X</option><option value="Y">Y</option></select><span class="hz-select-arrow"></span></div></div></div>
+			<div class="hz-fill" style="margin-right: 12dp"><div class="hz-field stacked"><span class="hz-label">Distance</span><div class="hz-control hz-num"><input class="hz-input num" aria-label="Distance" type="text" data-value="se.distance"/><span class="hz-unit">mm</span></div></div></div>
+			<div class="hz-fill" style="margin-right: 12dp"><div class="hz-field stacked"><span class="hz-label">Feed rate</span><div class="hz-control hz-num"><input class="hz-input num" aria-label="Feed rate" type="text" data-value="se.feed"/><span class="hz-unit">mm/min</span></div></div></div>
+			<div class="hz-fill"><div class="hz-field stacked"><span class="hz-label">Mode</span><div class="hz-control hz-select"><select aria-label="Movement mode" data-value="se.mode"><option value="relative">Relative</option><option value="absolute">Absolute</option></select><span class="hz-select-arrow"></span></div></div></div>
+		</div>
+		<div class="hz-field hz-top" data-if="mac_is_goto"><span class="hz-label" style="padding-top: 6dp">Position</span><div class="hz-control hz-row" style="flex-wrap: wrap">
+			<button class="hz-btn sm" data-for="o : mac_position_options" data-class-on="o.selected" style="margin: 0dp 6dp 6dp 0dp" data-event-click="mac_pick_step_position(it_index)">{{o.label}}</button>
+		</div></div>
+		<div class="hz-field" data-if="mac_is_power"><span class="hz-label">Power</span><div class="hz-control hz-num" style="width: 160dp; flex: 0 0 auto"><input class="hz-input num" aria-label="Power" type="text" data-value="se.power"/><span class="hz-unit">%</span></div><span class="hz-t-hint" style="margin-left: 10dp">0% turns the laser off</span></div>
+		<div class="hz-field" data-if="mac_is_dwell"><span class="hz-label">Duration</span><div class="hz-control hz-num" style="width: 160dp; flex: 0 0 auto"><input class="hz-input num" aria-label="Duration" type="text" data-value="se.ms"/><span class="hz-unit">ms</span></div></div>
+		<div data-if="mac_is_send">
+			<div class="hz-field"><span class="hz-label">Command</span><div class="hz-control"><input class="hz-input" aria-label="Command" type="text" style="font-family: monospace" data-value="se.command"/></div></div>
+			<div class="hz-field"><span class="hz-label">Expected response</span><div class="hz-control"><input class="hz-input" aria-label="Expected response" type="text" placeholder="optional, e.g. ok" style="font-family: monospace" data-value="se.expect"/></div></div>
+			<div class="hz-help" style="margin-left: 150dp">One command, no scripting. Hazor checks whether it configures, moves or drives the laser.</div>
+		</div>
+		<div class="hz-row hz-top" data-if="mac_is_wait">
+			<div class="hz-fill" style="margin-right: 12dp"><div class="hz-field stacked"><span class="hz-label">Condition</span><div class="hz-control hz-select"><select aria-label="Condition" data-value="se.condition"><option value="idle">Controller is Idle</option><option value="bufferEmpty">Planner buffer empty</option></select><span class="hz-select-arrow"></span></div></div></div>
+			<div class="hz-fill"><div class="hz-field stacked"><span class="hz-label">Timeout</span><div class="hz-control hz-num"><input class="hz-input num" aria-label="Timeout" type="text" data-value="se.timeout"/><span class="hz-unit">ms</span></div></div></div>
+		</div>
+		<div class="hz-error-text" data-if="mac_step_has_error">{{mac_step_error}}</div>
+	</div>
+</div>
+
+<div class="hz-row" style="margin-top: 14dp">
+	<button class="hz-btn primary" data-attrif-disabled="mac_run_disabled">Run macro</button>
+	<span class="hz-t-hint" style="margin-left: 12dp">{{mac_run_hint}}</span>
+</div>
+
+<div class="hz-field" style="margin-top: 16dp"><label class="hz-label" for="pm-mac-notes">Notes</label><div class="hz-control"><input id="pm-mac-notes" class="hz-input" type="text" data-value="mac.notes"/></div></div>

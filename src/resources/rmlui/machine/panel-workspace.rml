@@ -1,0 +1,82 @@
+<!--
+	Work area and origin.
+	Shared by the wizard's Workspace step and the Edit dialog's Workspace tab.
+	Reads the `ws` model; the origin preview's geometry is computed in
+	WorkspaceModel::rebuild() and read here as styles.
+-->
+<div class="hz-group">
+	<div class="hz-group-head">
+		<div class="hz-group-title"><span>Work area</span></div>
+		<span class="hz-badge" data-attr-class="ws.src_badge_cls">{{ws.src_badge}}</span>
+	</div>
+	<div class="hz-group-body" style="display: flex; flex-direction: row; align-items: flex-start">
+		<div style="width: 210dp; flex: 0 0 auto">
+			<div class="hz-field stacked">
+				<label class="hz-label" for="ws-w">Width</label>
+				<div class="hz-control hz-num">
+					<input id="ws-w" class="hz-input num" type="text" data-value="ws.w"/>
+					<span class="hz-unit">mm</span>
+				</div>
+			</div>
+			<div class="hz-field stacked">
+				<label class="hz-label" for="ws-h">Height</label>
+				<div class="hz-control hz-num">
+					<input id="ws-h" class="hz-input num" type="text" data-value="ws.h"/>
+					<span class="hz-unit">mm</span>
+				</div>
+			</div>
+			<div class="hz-help">{{ws.src_help}}</div>
+			<label class="hz-check" style="margin-top: 14dp">
+				<input type="checkbox" data-checked="ws.confirmed"/>
+				<span class="hz-check-box"><span class="hz-mark"></span></span>
+				<span class="hz-check-label">I measured the bed and these dimensions are correct</span>
+			</label>
+		</div>
+
+		<!-- origin picker -->
+		<div style="position: relative; flex: 0 0 auto; width: 400dp; height: 220dp; margin-left: 20dp; background-color: ${bg-well}; border-width: 1dp; border-color: ${border-subtle}; border-radius: 4dp; overflow: hidden">
+			<div style="position: absolute; background-color: ${bg-card}; border-width: 1dp; border-color: ${border-hover}"
+				data-style-left="ws.box_left" data-style-top="ws.box_top"
+				data-style-width="ws.box_width" data-style-height="ws.box_height"></div>
+			<div style="position: absolute; text-align: center; font-size: 11dp; color: ${text-dim}"
+				data-style-left="ws.box_left" data-style-top="ws.w_label_top" data-style-width="ws.box_width">{{ws.w_label}}</div>
+			<div style="position: absolute; font-size: 11dp; color: ${text-dim}"
+				data-style-left="ws.h_label_left" data-style-top="ws.h_label_top">{{ws.h_label}}</div>
+
+			<div style="position: absolute; background-color: ${accent-hi}"
+				data-style-left="ws.ax_left" data-style-top="ws.ax_top"
+				data-style-width="ws.ax_width" data-style-height="ws.ax_height"></div>
+			<div style="position: absolute; font-size: 12dp; font-weight: bold; color: ${accent-hi}"
+				data-style-left="ws.ax_text_left" data-style-top="ws.ax_text_top">{{ws.ax_text}}</div>
+			<div style="position: absolute; background-color: ${accent-hi}"
+				data-style-left="ws.ay_left" data-style-top="ws.ay_top"
+				data-style-width="ws.ay_width" data-style-height="ws.ay_height"></div>
+			<div style="position: absolute; font-size: 12dp; font-weight: bold; color: ${accent-hi}"
+				data-style-left="ws.ay_text_left" data-style-top="ws.ay_text_top">{{ws.ay_text}}</div>
+
+			<button class="hz-origin-handle" data-for="c : ws.corners" data-class-selected="c.selected"
+				data-style-left="c.left" data-style-top="c.top" data-event-click="set_origin(it_index)"></button>
+
+			<div style="position: absolute; left: 10dp; top: 196dp; font-size: 11dp; color: ${text-dim}">Origin / home: <b style="color: ${white}">{{ws.origin_label}}</b></div>
+		</div>
+	</div>
+	<div class="hz-sep"></div>
+	<div class="hz-group-body" style="display: flex; flex-direction: row; align-items: center">
+		<span class="hz-t-label" style="width: 210dp; flex: 0 0 auto">Axis orientation</span>
+		<label class="hz-toggle" style="margin-left: 20dp; margin-right: 28dp">
+			<input type="checkbox" data-checked="ws.inv_x"/>
+			<span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span>
+			<span class="hz-toggle-label">Invert X</span>
+		</label>
+		<label class="hz-toggle" style="margin-right: 28dp">
+			<input type="checkbox" data-checked="ws.inv_y"/>
+			<span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span>
+			<span class="hz-toggle-label">Invert Y</span>
+		</label>
+		<label class="hz-toggle">
+			<input type="checkbox" data-checked="ws.swap"/>
+			<span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span>
+			<span class="hz-toggle-label">Swap X/Y</span>
+		</label>
+	</div>
+</div>

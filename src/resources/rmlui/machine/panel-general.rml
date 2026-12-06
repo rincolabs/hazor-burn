@@ -1,0 +1,35 @@
+<!--
+	General: the machine's name and catalogued model.
+	Shared by the wizard's Name & Save step and the Edit dialog's General tab.
+	Reads `name` / `name_input_cls` / `model` from the including document's
+	model. The model picker is a combo-popup list (not a data-driven
+	<select>), the same shape as panel-connection.rml's Port/Baud -- see
+	ModelPickerModel's own comment for why.
+-->
+<div class="hz-group">
+	<div class="hz-combo-backdrop" data-if="model.open" data-event-click="close_combos"></div>
+	<div class="hz-group-body">
+		<div class="hz-two">
+			<div class="hz-fill">
+				<div class="hz-field stacked">
+					<label class="hz-label" for="gn-name">Machine Name</label>
+					<div class="hz-control">
+						<input id="gn-name" type="text" class="hz-input" data-attr-class="name_input_cls" data-value="name"/>
+					</div>
+				</div>
+			</div>
+			<div class="hz-fill">
+				<div class="hz-field stacked">
+					<label class="hz-label" for="gn-model">Machine Model</label>
+					<div class="hz-control hz-combo">
+						<button id="gn-model" class="hz-combo-field" data-attr-class="model.field_cls" data-event-click="toggle_model_picker"><span>{{model.label}}</span><span class="hz-select-arrow"></span></button>
+						<div class="hz-combo-menu" data-if="model.open">
+							<div class="hz-combo-option" data-for="m : model.options" data-class-selected="m.selected" data-event-click="pick_model(it_index)">{{m.label}}</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="hz-help">The name appears in the machine picker and in job history. The model ties this machine to its built-in presets (Preset Manager).</div>
+	</div>
+</div>

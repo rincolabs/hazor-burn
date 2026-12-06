@@ -1,0 +1,54 @@
+<!--
+	Manage Machines: the registered-profiles list the MachinePanel's "Manage
+	Machines" action opens. Add and Reassociate open wizard.rml, Edit opens
+	edit.rml -- two screens over the same panels, never a second
+	registration form here; Connect/Disconnect/Set Active drive the SAME
+	MachineController the MachinePanel already uses (ManageMachinesScreen.cpp
+	forwards them to MainWindow).
+-->
+<rml>
+<head>
+	<title>Manage Machines</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<div class="hz-root hz-dialog" data-model="manage_machines">
+
+	<div class="hz-header">
+		<div class="hz-header-text">
+			<div class="hz-t-title">Manage Machines</div>
+			<span class="hz-t-hint">{{machine_count}}</span>
+		</div>
+		<button class="hz-btn primary" data-event-click="add">Add Machine</button>
+	</div>
+
+	<div class="hz-body">
+		<div class="hz-col hz-stack-sm">
+			<div class="hz-group" data-for="m : rows">
+				<div class="hz-group-head">
+					<div class="hz-group-title"><span>{{m.name}}</span></div>
+					<span class="hz-badge" data-attr-class="m.badge_cls">{{m.badge}}</span>
+				</div>
+				<div class="hz-group-body">
+					<div class="hz-row hz-between">
+						<span class="hz-t-label">{{m.detail}}</span>
+						<div class="hz-row">
+							<button class="hz-btn sm" style="margin-right: 8dp" data-if="m.is_active" data-event-click="toggle_connection">{{m.toggle_label}}</button>
+							<button class="hz-btn sm" style="margin-right: 8dp" data-if="!m.is_active" data-event-click="set_active(it_index)">Set Active</button>
+							<button class="hz-btn ghost sm" style="margin-right: 8dp" data-if="!m.is_virtual" data-event-click="edit(it_index)">Edit</button>
+							<button class="hz-btn ghost sm" style="margin-right: 8dp" data-if="!m.is_virtual" data-event-click="reassociate(it_index)">Reassociate Controller</button>
+							<button class="hz-btn danger sm" data-if="!m.is_virtual" data-event-click="remove(it_index)">Remove</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="hz-footer">
+		<div class="hz-fill"></div>
+		<button class="hz-btn ghost" data-event-click="close_dialog">Close</button>
+	</div>
+</div>
+</body>
+</rml>

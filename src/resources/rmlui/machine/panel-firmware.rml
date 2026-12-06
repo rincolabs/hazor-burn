@@ -1,0 +1,26 @@
+<!--
+	Firmware parameters, read-only.
+	Shared by the wizard's Name & Save step (collapsed) and the Edit dialog's
+	Firmware tab. Reads the `fw` model, which is built from the `$n` values the
+	last handshake actually read.
+-->
+<div>
+	<div class="hz-row hz-between" style="margin-bottom: 10dp">
+		<span class="hz-t-hint">Read from the controller. Change these with $ commands in the console.</span>
+		<button class="hz-btn sm" data-if="fw.can_refresh" data-attrif-disabled="fw.busy" data-event-click="refresh_firmware">{{fw.refresh_label}}</button>
+	</div>
+	<div style="display: flex; flex-direction: row; align-items: flex-start">
+		<div class="hz-group hz-fill" style="margin-right: 12dp">
+			<div class="hz-group-head"><div class="hz-group-title"><span>Motion</span></div></div>
+			<div class="hz-group-body" style="padding: 8dp 14dp">
+				<div class="hz-kv" data-for="r : fw.motion"><span class="hz-kv-k" style="width: 150dp">{{r.k}} <span class="hz-t-hint">{{r.c}}</span></span><span class="hz-kv-v" style="text-align: right">{{r.v}}</span></div>
+			</div>
+		</div>
+		<div class="hz-group hz-fill">
+			<div class="hz-group-head"><div class="hz-group-title"><span>Travel &amp; Homing</span></div></div>
+			<div class="hz-group-body" style="padding: 8dp 14dp">
+				<div class="hz-kv" data-for="r : fw.travel"><span class="hz-kv-k" style="width: 150dp">{{r.k}} <span class="hz-t-hint">{{r.c}}</span></span><span class="hz-kv-v" style="text-align: right">{{r.v}}</span></div>
+			</div>
+		</div>
+	</div>
+</div>

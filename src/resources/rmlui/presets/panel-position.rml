@@ -1,0 +1,33 @@
+<!--
+	Machine position: a saved coordinate in the application's WORK frame
+	(the same frame MachineController::jog()/moveTo() use), not raw device
+	axes. Capture reads the controller's last reported position; Go To
+	rapids there with the beam off.
+-->
+<div style="display: flex; flex-direction: row; align-items: flex-start; margin-top: 8dp">
+	<div class="hz-fill">
+		<div class="hz-field"><label class="hz-label" for="pm-pos-name">Name</label><div class="hz-control"><input id="pm-pos-name" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="pos.name"/></div></div>
+		<div class="hz-field"><label class="hz-label" for="pm-pos-desc">Description</label><div class="hz-control"><input id="pm-pos-desc" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="pos.description"/></div></div>
+		<div class="hz-field"><label class="hz-label" for="pm-pos-type">Position type</label><div class="hz-control hz-select"><select id="pm-pos-type" data-attrif-disabled="read_only" data-value="pos.ptype">
+			<option value="parking">Parking</option>
+			<option value="loading">Loading</option>
+			<option value="focus">Focus</option>
+			<option value="custom">Custom</option>
+		</select><span class="hz-select-arrow"></span></div></div>
+		<div class="hz-field"><label class="hz-label" for="pm-pos-x">X</label><div class="hz-control hz-num"><input id="pm-pos-x" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="pos.x"/><span class="hz-unit">mm</span></div></div>
+		<div class="hz-field"><label class="hz-label" for="pm-pos-y">Y</label><div class="hz-control hz-num"><input id="pm-pos-y" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="pos.y"/><span class="hz-unit">mm</span></div></div>
+		<div class="hz-help" style="margin-left: 150dp">Canvas coordinates, origin at the {{origin_name}} corner (Y downward). Mapped through the machine's origin and axis orientation automatically.</div>
+		<div class="hz-row" style="margin: 14dp 0dp 0dp 150dp">
+			<button class="hz-btn sm" style="margin-right: 8dp" data-attrif-disabled="capture_disabled" data-event-click="pos_capture">Capture current position</button>
+			<button class="hz-btn primary sm" data-attrif-disabled="go_disabled" data-event-click="pos_go_to">{{go_label}}</button>
+		</div>
+		<div class="hz-help" style="margin-left: 150dp">{{go_hint}}</div>
+		<div class="hz-field" style="margin-top: 16dp"><label class="hz-label" for="pm-pos-notes">Notes</label><div class="hz-control"><input id="pm-pos-notes" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="pos.notes"/></div></div>
+	</div>
+	<div style="position: relative; width: 190dp; height: 190dp; flex: 0 0 auto; margin-left: 20dp; background-color: ${bg-well}; border-width: 1dp; border-color: ${border-subtle}; border-radius: 4dp">
+		<div style="position: absolute; left: 15dp; background-color: ${bg-card}; border-width: 1dp; border-color: ${border-hover}" data-style-top="bed_top" data-style-width="bed_width" data-style-height="bed_height"></div>
+		<div style="position: absolute; width: 8dp; height: 8dp; border-radius: 4dp; background-color: ${border-hover}" data-for="p : other_points" data-style-left="p.left" data-style-top="p.top"></div>
+		<div style="position: absolute; width: 12dp; height: 12dp; border-radius: 6dp; border-width: 2dp; border-color: ${white}" data-style-left="point_left" data-style-top="point_top" data-style-background-color="point_color"></div>
+		<div style="position: absolute; left: 0dp; top: 172dp; width: 190dp; text-align: center; font-size: 11dp; color: ${text-dim}">{{bed_label}}</div>
+	</div>
+</div>

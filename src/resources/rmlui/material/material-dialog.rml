@@ -1,0 +1,67 @@
+<!--
+	Project Material selection dialog, ported from MaterialDialog.dc.html.
+	Hosts the reusable PanelMaterial partial (panel-material.rml).
+-->
+<rml>
+<head>
+	<title>Project Material</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<div class="hz-root hz-dialog" data-model="project_material" style="width: 100%; height: 100%">
+
+	<div class="hz-header">
+		<div class="hz-header-text">
+			<div class="hz-t-title">Project Material</div>
+			<div class="hz-t-hint">{{machine_line}}</div>
+		</div>
+	</div>
+
+	<div class="hz-body" style="padding: 18dp 22dp">
+
+		<div class="hz-group">
+			<div class="hz-group-body" style="display: flex; flex-direction: row; align-items: center; padding: 10dp 14dp">
+				<div style="width: 34dp; height: 34dp; flex: 0 0 auto; border-radius: 4dp; border-width: 1dp; border-color: ${border-dark}"
+					data-style-background-color="cur_swatch"></div>
+				<div class="hz-fill" style="margin-left: 12dp">
+					<div class="hz-t-hint">Current material</div>
+					<div class="hz-t-section" style="margin-top: 2dp">{{cur_label}}</div>
+				</div>
+				<button class="hz-btn ghost sm" data-if="has_current" data-event-click="clear_material">Remove material</button>
+			</div>
+		</div>
+
+		<div style="margin-top: 16dp">
+			<include src="panel-material.rml"/>
+		</div>
+
+		<div class="hz-group" style="margin-top: 4dp" data-if="show_impact">
+			<div class="hz-group-head">
+				<div class="hz-group-title">Existing operations</div>
+				<span class="hz-t-hint">{{ops_count}}</span>
+			</div>
+			<div class="hz-group-body">
+				<label class="hz-check">
+					<input type="checkbox" data-checked="update_ops"/>
+					<span class="hz-check-box"><span class="hz-mark"></span></span>
+					<span class="hz-check-label">Replace their parameters with the new starting values</span>
+				</label>
+				<div class="hz-help" style="margin-left: 25dp">{{update_help}}</div>
+				<div style="margin: 10dp 0dp 0dp 25dp" data-if="update_ops">
+					<div class="hz-kv" data-for="o : impact">
+						<span class="hz-kv-k" style="width: 150dp">{{o.name}}</span>
+						<span class="hz-kv-v" data-style-color="o.color">{{o.effect}}</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="hz-footer">
+		<button class="hz-btn ghost" data-event-click="cancel">Cancel</button>
+		<div class="hz-fill"><span class="hz-footer-note" style="margin-left: 12dp">{{footer_note}}</span></div>
+		<button class="hz-btn primary" data-attrif-disabled="apply_disabled" data-event-click="apply">{{apply_label}}</button>
+	</div>
+</div>
+</body>
+</rml>

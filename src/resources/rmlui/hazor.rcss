@@ -1,0 +1,475 @@
+/* =====================================================================
+   HAZOR BURN - UI DESIGN SYSTEM   hazor.rcss
+
+   Every Hazor screen is styled from here. Target is RCSS, which looks like
+   CSS but is not it, so the rules below are what RmlUi actually supports --
+   break one of them and the property is dropped with a warning in the log.
+
+   - Borders have no style: RCSS has no border-style and every border is
+     solid, so only the border-*-width / border-*-color longhands are used.
+   - Disabled state is the [disabled] ATTRIBUTE selector, not :disabled --
+     the markup sets the attribute (data-attrif-disabled) on plain elements,
+     which the pseudo class would not reach.
+   - Combinators: descendant, > and + only. Pseudo classes: :hover :active
+     :focus :checked -- and in RmlUi these propagate to the parent elements.
+   - No ::before/::after, no grid, no appearance, no var(), no gap.
+     All colour placeholders are expanded to plain #rrggbb hex values at load
+     time by RmlUiTheme (src/ui/rmlui/RmlUiTheme.cpp) before RmlUi parses RCSS.
+   - Lengths are dp, not px: the views render at device resolution and hand
+     RmlUi the widget's DPR as its density-independent pixel ratio, so dp is
+     what keeps a 1040x700 document 1040x700 LOGICAL pixels on a HiDPI screen.
+   - RmlUi ships no default stylesheet, so the element baseline below states
+     what a browser would have given for free (div is block, b is bold, ...).
+   - "Inter" has to be loaded through Rml::LoadFontFace (RmlUiRuntime does,
+     in regular, semibold and bold).
+   - <select> needs an explicit width and height.
+
+   TOKENS (defined in src/ui/rmlui/RmlUiTheme.cpp)
+   Derived from baseColor (#43474b, Qt ClassicTheme):
+     bg-panel (0) | bg-header (-13) | bg-card (-7) | bg-card-hover (-1)
+     bg-item-hover (-3) | bg-well (-17) | bg-elevated (+10)
+     bg-field (-21) | bg-field-focus (-26) | bg-field-disabled (-12)
+     border-dark (-28) | border-subtle (+9) | border (+15) | border-strong (+27)
+     border-hover (+49) | border-bright (+85)
+     scrollbar-thumb (+32) | scrollbar-thumb-hover (+64)
+   Fixed theme tokens:
+     text* | white | btn-* | accent* | ok* | warn* | err* | info*
+   ===================================================================== */
+
+/* ---------- Element baseline ---------- */
+div, p, h1, h2, h3, label, form { display: block; }
+b, strong { font-weight: bold; }
+em { font-style: italic; }
+button { display: inline-block; cursor: pointer; }
+select { text-align: left; cursor: pointer; }
+input { cursor: pointer; }
+
+/* ---------- Base ---------- */
+body {
+  margin: 0dp;
+  width: 100%;
+  height: 100%;
+  font-family: Inter;
+  font-size: 13dp;
+  color: ${text};
+  background-color: ${bg-panel};
+}
+.hz-root { font-family: Inter; font-size: 13dp; color: ${text}; }
+
+/* measurements include padding and border */
+* { box-sizing: border-box; border-width: 0dp; }
+button, input, select { font-family: Inter; }
+button { margin: 0dp; }
+/* clickable elements that are not form controls still join the tab order */
+.hz-btn, .hz-tab, .hz-step, .hz-card-select, .hz-combo-btn, .hz-combo-field { tab-index: auto; }
+
+.hz-t-title   { font-size: 16dp; font-weight: bold; color: ${white}; }
+.hz-t-section { font-size: 13dp; font-weight: bold; color: ${white}; }
+.hz-t-body    { font-size: 13dp; color: ${text}; }
+.hz-t-label   { font-size: 12dp; color: ${text-dim}; }
+.hz-t-hint    { font-size: 11dp; color: ${text-dim}; }
+.hz-t-eyebrow { font-size: 11dp; font-weight: bold; color: ${text-dim}; text-transform: uppercase; letter-spacing: 1dp; }
+
+/* ---------- Layout ---------- */
+.hz-row     { display: flex; flex-direction: row; align-items: center; }
+.hz-col     { display: flex; flex-direction: column; }
+.hz-fill    { flex: 1 1 0dp; min-width: 0dp; }
+.hz-fixed   { flex: 0 0 auto; }
+.hz-wrap    { flex-wrap: wrap; }
+.hz-end     { justify-content: flex-end; }
+.hz-between { justify-content: space-between; }
+.hz-top     { align-items: flex-start; }
+
+.hz-stack    > * + * { margin-top: 14dp; }
+.hz-stack-sm > * + * { margin-top: 8dp; }
+.hz-stack-xs > * + * { margin-top: 4dp; }
+.hz-inline    > * + * { margin-left: 8dp; }
+.hz-inline-lg > * + * { margin-left: 16dp; }
+
+.hz-sep   { height: 1dp; background-color: ${border}; }
+.hz-sep-v { width: 1dp; background-color: ${border}; align-self: stretch; }
+
+/* ---------- Dialog / Window ---------- */
+/* No border or radius of its own: the host is a real window that keeps its
+   native frame (RmlUiDialog), so the document fills it and the frame draws
+   the edge. */
+.hz-dialog {
+  display: flex; flex-direction: column;
+  width: 100%; height: 100%;
+  background-color: ${bg-panel};
+  overflow: hidden;
+}
+.hz-header {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  flex: 0 0 auto; height: 54dp; padding: 0dp 18dp;
+  background-color: ${bg-header}; border-bottom-width: 1dp; border-bottom-color: ${border-dark};
+}
+.hz-header-text > * + * { margin-top: 2dp; }
+.hz-body   { flex: 1 1 0dp; min-height: 0dp; padding: 18dp; overflow-y: auto; }
+.hz-footer {
+  display: flex; flex-direction: row; align-items: center;
+  flex: 0 0 auto; padding: 12dp 18dp;
+  background-color: ${bg-header}; border-top-width: 1dp; border-top-color: ${border-dark};
+}
+.hz-footer-note { color: ${text-dim}; font-size: 12dp; }
+.hz-footer .hz-btn + .hz-btn { margin-left: 8dp; }
+
+/* scrollbars (RmlUi) */
+scrollbarvertical   { width: 10dp; background-color: ${bg-header}; }
+scrollbarvertical slidertrack { background-color: ${bg-header}; }
+scrollbarvertical sliderbar { background-color: ${scrollbar-thumb}; border-radius: 5dp; width: 10dp; min-height: 28dp; cursor: arrow; }
+scrollbarvertical sliderbar:hover { background-color: ${scrollbar-thumb-hover}; }
+/* Without this the scrollbar reserves space for stepper arrows. */
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp; height: 0dp; }
+scrollbarhorizontal { height: 0dp; }
+
+/* ---------- Tabs (Edit dialog) ---------- */
+.hz-tabs {
+  display: flex; flex-direction: row; flex: 0 0 auto;
+  background-color: ${bg-header}; border-bottom-width: 1dp; border-bottom-color: ${border-dark}; padding: 0dp 8dp;
+}
+.hz-tab {
+  display: flex; flex-direction: row; align-items: center;
+  padding: 11dp 14dp; margin-right: 2dp;
+  font-size: 12dp; font-weight: bold; color: ${text-dim};
+  background-color: transparent; border-width: 0dp; border-top-width: 2dp; border-top-color: transparent; border-radius: 0dp;
+}
+.hz-tab:hover { color: ${text}; background-color: ${bg-item-hover}; }
+.hz-tab:focus { color: ${white}; border-top-width: 2dp; border-top-color: ${accent-hi}; }
+.hz-tab.current { color: ${white}; background-color: ${bg-panel}; border-top-width: 2dp; border-top-color: ${accent}; }
+.hz-tab[disabled] { opacity: 0.45; }
+.hz-tab-dot { width: 7dp; height: 7dp; border-radius: 4dp; margin-left: 8dp; background-color: ${warn}; }
+.hz-tab-dot.err { background-color: ${err}; }
+
+/* ---------- Step column (wizard) ---------- */
+.hz-steps {
+  display: flex; flex-direction: column; flex: 0 0 auto; width: 224dp; padding: 14dp 10dp;
+  background-color: ${bg-header}; border-right-width: 1dp; border-right-color: ${border-dark};
+}
+.hz-steps-title { padding: 0dp 8dp 10dp 8dp; }
+.hz-step {
+  display: flex; flex-direction: row; align-items: center;
+  padding: 9dp 8dp; border-radius: 5dp; border-width: 1dp; border-color: transparent;
+  background-color: transparent; color: ${text-dim}; text-align: left; width: 100%;
+}
+.hz-step + .hz-step { margin-top: 2dp; }
+.hz-step:hover { background-color: ${bg-item-hover}; color: ${text}; }
+.hz-step:focus { border-color: ${accent-hi}; }
+.hz-step.current { background-color: ${bg-panel}; border-color: ${border}; color: ${white}; }
+.hz-step[disabled] { opacity: 0.45; cursor: arrow; }
+.hz-step[disabled]:hover { background-color: transparent; color: ${text-dim}; }
+.hz-step.current[disabled]:hover { background-color: ${bg-panel}; color: ${white}; }
+.hz-step-index {
+  flex: 0 0 auto; width: 22dp; height: 22dp; margin-right: 10dp;
+  border-width: 2dp; border-color: ${border-hover}; border-radius: 13dp;
+  font-size: 11dp; font-weight: bold; text-align: center; line-height: 18dp; color: ${text-dim};
+}
+.hz-step.current .hz-step-index { background-color: ${accent}; border-color: ${accent}; color: ${white}; }
+.hz-step.done .hz-step-index    { background-color: ${ok}; border-color: ${ok}; color: ${text-on-done}; }
+.hz-step-label { font-size: 12dp; font-weight: bold; }
+.hz-step-sub   { font-size: 11dp; color: ${text-dim}; margin-top: 1dp; }
+
+/* ---------- Buttons ---------- */
+.hz-btn {
+  display: inline-block; padding: 7dp 16dp; border-radius: 4dp;
+  border-width: 1dp; border-color: ${btn-border}; background-color: ${btn-bg}; color: ${text};
+  font-size: 12dp; font-weight: bold; text-align: center;
+}
+.hz-btn:hover    { background-color: ${btn-bg-hover}; border-color: ${btn-border-hover}; color: ${white}; }
+.hz-btn:active   { background-color: ${btn-bg-active}; }
+.hz-btn:focus    { border-color: ${accent-hi}; }
+.hz-btn.primary { background-color: ${accent}; border-color: ${accent}; color: ${white}; }
+.hz-btn.primary:hover   { background-color: ${accent-hover}; border-color: ${accent-hover-border}; }
+.hz-btn.primary:active  { background-color: ${accent-press}; border-color: ${accent-press}; }
+.hz-btn.primary:focus   { border-color: ${accent-focus}; }
+
+.hz-btn.ghost { background-color: transparent; border-color: transparent; color: ${text-dim}; }
+.hz-btn.ghost:hover { background-color: ${btn-bg}; color: ${white}; }
+
+.hz-btn.danger { background-color: ${btn-danger-bg}; border-color: ${btn-danger-border}; color: ${err}; }
+.hz-btn.danger:hover { background-color: ${btn-danger-bg-hover}; border-color: ${err}; }
+
+.hz-btn.sm { padding: 4dp 10dp; font-size: 11dp; }
+.hz-btn.on { background-color: ${accent-tint}; border-color: ${accent-hi}; color: ${white}; } /* toggle button (Connect manually) */
+
+/* Explicit disabled look (data-class-disabled), solid colours rather than
+   opacity -- a washed-out button reads as missing against the dark panel
+   background, not as present-but-inactive. */
+.hz-btn.disabled, .hz-btn.disabled:hover {
+  opacity: 1; cursor: arrow;
+  background-color: ${btn-bg-disabled}; border-color: ${btn-border-disabled}; color: ${text-disabled};
+}
+
+/* The same, for the attribute form (data-attrif-disabled) a read-only
+   built-in preset renders with. Here the rule is not just about affordance:
+   a row of these buttons IS the value -- Operation type, Power mode,
+   Position type -- so it has to stay readable while inert, and the chosen
+   one has to stay recognisable as the chosen one. */
+.hz-btn[disabled], .hz-btn[disabled]:hover,
+.hz-btn.primary[disabled], .hz-btn.primary[disabled]:hover,
+.hz-btn.danger[disabled], .hz-btn.danger[disabled]:hover {
+  opacity: 1; cursor: arrow;
+  background-color: ${btn-bg-disabled}; border-color: ${btn-border-disabled}; color: ${text-disabled};
+}
+.hz-btn.ghost[disabled], .hz-btn.ghost[disabled]:hover {
+  opacity: 1; cursor: arrow;
+  background-color: transparent; border-color: transparent; color: ${text-disabled};
+}
+.hz-btn.on[disabled], .hz-btn.on[disabled]:hover {
+  opacity: 1; cursor: arrow;
+  background-color: ${accent-tint}; border-color: ${accent-disabled-border}; color: ${text-on-disabled-accent};
+}
+
+/* ---------- Fields ---------- */
+.hz-field { display: flex; flex-direction: row; align-items: center; min-height: 30dp; }
+.hz-field > .hz-label { flex: 0 0 auto; width: 150dp; padding-right: 10dp; font-size: 12dp; color: ${text-dim}; }
+.hz-field > .hz-control { flex: 1 1 0dp; min-width: 0dp; }
+.hz-field.stacked { flex-direction: column; align-items: stretch; }
+.hz-field.stacked > .hz-label { width: auto; padding: 0dp 0dp 5dp 0dp; }
+.hz-field.stacked > .hz-control { flex: 0 0 auto; }
+.hz-field + .hz-field { margin-top: 8dp; }
+.hz-two { display: flex; flex-direction: row; align-items: flex-start; }
+.hz-two > .hz-fill + .hz-fill { margin-left: 20dp; }
+.hz-help  { font-size: 11dp; color: ${text-dim}; margin-top: 4dp; }
+.hz-error-text { font-size: 11dp; color: ${err}; margin-top: 4dp; }
+
+input.hz-input, .hz-input {
+  display: block; width: 100%; height: 30dp; padding: 6dp 9dp;
+  background-color: ${bg-field}; border-width: 1dp; border-color: ${border-strong}; border-radius: 3dp;
+  color: ${text}; font-size: 13dp;
+}
+input.hz-input { cursor: text; caret-color: ${text}; text-align: left; }
+input.hz-input selection { background-color: ${accent-tint}; color: ${white}; }
+.hz-input:hover    { border-color: ${border-hover}; }
+.hz-input:focus    { border-color: ${accent-hi}; background-color: ${bg-field-focus}; }
+/* A disabled field still has to be READ: a built-in preset is shown THROUGH
+   these inputs, and read-only is its normal state. Solid muted colours
+   rather than opacity -- the same correction .hz-btn.disabled above already
+   carries, for the same reason: at 45% over this dark panel a control stops
+   reading as inactive and starts reading as absent. */
+.hz-input[disabled], .hz-input[disabled]:hover {
+  opacity: 1; cursor: arrow;
+  background-color: ${bg-field-disabled}; border-color: ${border-subtle}; color: ${text-dim};
+}
+.hz-input.invalid  { border-color: ${err}; }
+.hz-input.num      { text-align: right; }
+
+/* A numeric field is the input FOLLOWED BY its unit, drawn as one box: the
+   input paints the left half of the chrome, the unit the right half, and the
+   two halves meet with no border between them. The unit used to be an absolute
+   overlay sitting on a flat 38dp of padding the input reserved blindly -- so
+   every unit wider than "mm" (mm/min, st/mm, mm/s²) ran straight under the
+   value. As a flex item it reserves exactly the width its own text needs
+   instead, whatever that text is: the Firmware tab's units come from the
+   controller's settings catalog, not from the markup.
+   A numeric input with no unit is a plain .hz-control -- without the unit half
+   there is nothing to close the box on the right. */
+.hz-num { position: relative; display: flex; flex-direction: row; align-items: stretch; }
+.hz-num > input.hz-input {
+  flex: 1 1 0dp; min-width: 0dp;
+  border-right-width: 0dp; border-top-right-radius: 0dp; border-bottom-right-radius: 0dp;
+}
+.hz-unit { flex: 0 0 auto; font-size: 12dp; color: ${text-dim}; pointer-events: none; }
+/* Same vertical padding as the input half, so both texts sit on the same line
+   and the unit stretches to the full 30dp of the box rather than to its text. */
+.hz-num > .hz-unit {
+  padding: 6dp 9dp 6dp 0dp;
+  background-color: ${bg-field}; border-width: 1dp; border-left-width: 0dp; border-color: ${border-strong};
+  border-top-right-radius: 3dp; border-bottom-right-radius: 3dp;
+}
+/* Both halves carry the same state or the box reads as two. Hover is taken off
+   the wrapper -- pointing at the unit is pointing at the field -- so these must
+   come after the plain .hz-input rules above, which they outrank. */
+.hz-num:hover > input.hz-input, .hz-num:hover > .hz-unit { border-color: ${border-hover}; }
+.hz-num > input.hz-input:focus, .hz-num > input.hz-input:focus + .hz-unit {
+  border-color: ${accent-hi}; background-color: ${bg-field-focus};
+}
+.hz-num > input.hz-input.invalid, .hz-num > input.hz-input.invalid + .hz-unit { border-color: ${err}; }
+.hz-num > input.hz-input[disabled], .hz-num > input.hz-input[disabled] + .hz-unit {
+  background-color: ${bg-field-disabled}; border-color: ${border-subtle};
+}
+
+/* select and editable combo */
+.hz-select { position: relative; }
+.hz-select select, .hz-select .hz-select-el {
+  display: block; width: 100%; height: 30dp; padding: 0dp;
+  background-color: ${bg-field}; border-width: 1dp; border-color: ${border-strong}; border-radius: 3dp;
+  color: ${text}; font-size: 13dp;
+}
+.hz-select select:hover { border-color: ${border-hover}; }
+.hz-select select:focus { border-color: ${accent-hi}; }
+.hz-select select[disabled], .hz-select select[disabled]:hover {
+  opacity: 1; cursor: arrow;
+  background-color: ${bg-field-disabled}; border-color: ${border-subtle}; color: ${text-dim};
+}
+.hz-select-arrow {
+  position: absolute; right: 11dp; top: 12dp; width: 0dp; height: 0dp; pointer-events: none;
+  border-left-width: 4dp; border-left-color: transparent; border-right-width: 4dp; border-right-color: transparent; border-top-width: 5dp; border-top-color: ${text-dim};
+}
+/* <select> is built from selectvalue / selectarrow / selectbox. RmlUi sets
+   selectvalue's box to the select's content width in C++ (WidgetDropDown::
+   OnLayout), but leaves clipping to RCSS -- without it, a value longer than
+   the field spills past the border and, since the box height is fixed too,
+   wraps a second line that bleeds below it instead of just being clipped. */
+select selectvalue {
+  display: block; width: auto; margin-right: 28dp; padding: 6dp 9dp;
+  white-space: nowrap; overflow: hidden;
+}
+select selectarrow { display: block; position: absolute; right: 0dp; top: 0dp; width: 28dp; height: 28dp; background-color: transparent; }
+selectbox { display: block; width: 100%; background-color: ${bg-header}; border-width: 1dp; border-color: ${border-strong}; border-radius: 3dp; z-index: 10; }
+selectbox option { display: block; padding: 6dp 9dp; color: ${text}; cursor: pointer; }
+selectbox option:hover { background-color: ${bg-item-hover}; }
+selectbox option:checked { background-color: ${accent}; color: ${white}; }
+
+.hz-combo { position: relative; }
+.hz-combo input.hz-input { padding-right: 32dp; }
+.hz-combo-btn {
+  position: absolute; right: 1dp; top: 1dp; width: 28dp; height: 28dp; padding: 0dp;
+  background-color: transparent; border-width: 0dp; border-radius: 0dp 3dp 3dp 0dp;
+}
+.hz-combo-btn:hover { background-color: ${bg-item-hover}; }
+.hz-combo-btn .hz-select-arrow { right: 10dp; top: 12dp; }
+/* A combo that stands in for a whole <select> field rather than sitting in
+   the corner of an editable input (machine picker, model picker, operation
+   material). It has to be a flex row: a plain inline-block button leaves the
+   label riding the top edge of its 30dp box, nowhere near the arrow. */
+.hz-combo-field {
+  position: static; display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  width: 100%; height: 30dp; padding: 0dp 10dp;
+  background-color: ${bg-field}; border-width: 1dp; border-color: ${border-strong}; border-radius: 3dp;
+  color: ${text}; font-size: 13dp; text-align: left;
+}
+.hz-combo-field:hover { background-color: ${bg-field}; border-color: ${border-hover}; }
+.hz-combo-field:focus { border-color: ${accent-hi}; }
+.hz-combo-field.invalid { border-color: ${err}; }
+.hz-combo-field[disabled], .hz-combo-field[disabled]:hover {
+  opacity: 1; cursor: arrow;
+  background-color: ${bg-field-disabled}; border-color: ${border-subtle}; color: ${text-dim};
+}
+.hz-combo-field .hz-select-arrow { position: static; flex: 0 0 auto; margin-left: 8dp; }
+.hz-combo-backdrop {
+  position: fixed; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; z-index: 9;
+}
+/* max-height, not a free-growing list: these menus are fed from stores that
+   ship hundreds of rows (37 machine models, ~40 material thicknesses), and
+   an unbounded popup would run off the bottom of the dialog with its tail
+   unreachable. */
+.hz-combo-menu {
+  position: absolute; left: 0dp; top: 32dp; width: 100%; z-index: 10;
+  max-height: 260dp; overflow-y: auto;
+  background-color: ${bg-header}; border-width: 1dp; border-color: ${border-strong}; border-radius: 3dp;
+}
+.hz-combo-option {
+  display: block; padding: 6dp 9dp; color: ${text}; cursor: pointer;
+}
+.hz-combo-option:hover { background-color: ${bg-item-hover}; }
+.hz-combo-option.selected { background-color: ${accent}; color: ${white}; }
+.hz-combo-option[disabled] { color: ${text-muted}; cursor: default; }
+.hz-combo-option[disabled]:hover { background-color: transparent; }
+
+/* read-only value (reported by the firmware) */
+.hz-readout {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  height: 30dp; padding: 0dp 10dp; border-radius: 3dp;
+  background-color: ${bg-field-disabled}; border-width: 1dp; border-color: ${border-subtle}; color: ${text};
+}
+.hz-readout.off { color: ${text-dim}; }
+
+/* ---------- Checkbox / Toggle ---------- */
+.hz-check, .hz-toggle { position: relative; display: flex; flex-direction: row; align-items: center; min-height: 24dp; }
+.hz-check input, .hz-toggle input { position: absolute; left: 0dp; top: 0dp; width: 1dp; height: 1dp; opacity: 0; }
+.hz-check-label, .hz-toggle-label { margin-left: 9dp; font-size: 13dp; color: ${text}; }
+
+.hz-check-box {
+  position: relative; flex: 0 0 auto; width: 16dp; height: 16dp;
+  background-color: ${bg-field}; border-width: 1dp; border-color: ${border-hover}; border-radius: 3dp;
+}
+.hz-check:hover .hz-check-box { border-color: ${accent-hi}; }
+.hz-check input:focus + .hz-check-box { border-color: ${accent-hi}; border-width: 2dp; }
+.hz-check input:checked + .hz-check-box { background-color: ${accent}; border-color: ${accent}; }
+.hz-check input[disabled] + .hz-check-box { opacity: 1; background-color: ${bg-field-disabled}; border-color: ${border-strong}; }
+.hz-check input[disabled]:checked + .hz-check-box { background-color: ${accent-disabled-bg}; border-color: ${accent-disabled-bg}; }
+.hz-mark { display: none; position: absolute; left: 4dp; top: 0dp; width: 4dp; height: 8dp;
+  border-right-width: 2dp; border-right-color: ${white}; border-bottom-width: 2dp; border-bottom-color: ${white}; transform: rotate(45deg); }
+.hz-check input:checked + .hz-check-box .hz-mark { display: block; }
+
+.hz-toggle-track {
+  position: relative; flex: 0 0 auto; width: 34dp; height: 18dp;
+  background-color: ${bg-field}; border-width: 1dp; border-color: ${border-hover}; border-radius: 10dp;
+}
+.hz-toggle-knob { position: absolute; left: 2dp; top: 2dp; width: 12dp; height: 12dp; border-radius: 6dp; background-color: ${text-dim}; }
+.hz-toggle:hover .hz-toggle-track { border-color: ${accent-hi}; }
+.hz-toggle input:focus + .hz-toggle-track { border-color: ${accent-hi}; border-width: 2dp; }
+.hz-toggle input:checked + .hz-toggle-track { background-color: ${accent}; border-color: ${accent}; }
+.hz-toggle input:checked + .hz-toggle-track .hz-toggle-knob { left: 18dp; background-color: ${white}; }
+.hz-toggle input[disabled] + .hz-toggle-track { opacity: 1; background-color: ${bg-field-disabled}; border-color: ${border-strong}; }
+.hz-toggle input[disabled]:checked + .hz-toggle-track { background-color: ${accent-disabled-bg}; border-color: ${accent-disabled-bg}; }
+
+/* ---------- Cards and groups ---------- */
+.hz-group { background-color: ${bg-card}; border-width: 1dp; border-color: ${border}; border-radius: 6dp; }
+.hz-group-head {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  padding: 11dp 14dp; border-bottom-width: 1dp; border-bottom-color: ${border};
+}
+.hz-group-title { display: flex; flex-direction: row; align-items: center; font-size: 13dp; font-weight: bold; color: ${white}; }
+.hz-caret { width: 0dp; height: 0dp; margin-right: 9dp; border-left-width: 4dp; border-left-color: transparent; border-right-width: 4dp; border-right-color: transparent; border-top-width: 5dp; border-top-color: ${text-dim}; }
+.hz-group-body { padding: 14dp; }
+
+/* selectable card (a discovered device) */
+.hz-card-select {
+  display: flex; flex-direction: row; align-items: center; width: 100%; padding: 12dp 14dp; text-align: left;
+  background-color: ${bg-card}; border-width: 1dp; border-color: ${border}; border-radius: 6dp; color: ${text};
+}
+.hz-card-select:hover { background-color: ${bg-card-hover}; border-color: ${border-hover}; }
+.hz-card-select:focus { border-color: ${accent-hi}; }
+.hz-card-select.selected { background-color: ${accent-tint}; border-color: ${accent-hi}; }
+.hz-card-select[disabled] { opacity: 0.45; cursor: arrow; }
+.hz-card-select[disabled]:hover { background-color: ${bg-card}; border-color: ${border}; }
+.hz-card-select + .hz-card-select { margin-top: 8dp; }
+.hz-radio { flex: 0 0 auto; width: 16dp; height: 16dp; margin-right: 12dp; border-width: 2dp; border-color: ${border-hover}; border-radius: 10dp; background-color: ${bg-field}; }
+.hz-card-select.selected .hz-radio { border-color: ${accent-hi}; background-color: ${accent}; }
+.hz-card-title { font-size: 13dp; font-weight: bold; color: ${white}; }
+.hz-card-sub   { font-size: 12dp; color: ${text-dim}; margin-top: 2dp; }
+/* the card's detail line: the build string, or why the port cannot be used */
+.hz-card-detail     { font-size: 12dp; color: ${text}; margin-top: 6dp; }
+.hz-card-detail.err { color: ${err}; }
+
+/* the origin picker's four corner handles, placed by the model */
+.hz-origin-handle {
+  position: absolute; width: 18dp; height: 18dp; padding: 0dp; border-radius: 9dp;
+  border-width: 2dp; border-color: ${border-hover}; background-color: ${bg-field};
+}
+.hz-origin-handle:hover    { border-color: ${border-bright}; }
+.hz-origin-handle.selected { border-color: ${accent-hi}; background-color: ${accent}; }
+
+/* key/value rows (summary, firmware) */
+.hz-kv { display: flex; flex-direction: row; padding: 4dp 0dp; font-size: 12dp; }
+.hz-kv-k { flex: 0 0 auto; width: 92dp; color: ${text-dim}; }
+.hz-kv-v { flex: 1 1 0dp; color: ${text}; }
+
+/* ---------- State indicators ---------- */
+.hz-badge { display: inline-block; padding: 2dp 9dp; border-radius: 10dp; font-size: 11dp; font-weight: bold;
+  background-color: ${bg-elevated}; color: ${text-badge}; }
+.hz-badge.ok   { background-color: ${ok-bg}; color: ${ok}; }
+.hz-badge.warn { background-color: ${warn-bg}; color: ${warn}; }
+.hz-badge.err  { background-color: ${err-bg}; color: ${err}; }
+.hz-badge.info { background-color: ${info-bg}; color: ${info}; }
+
+.hz-notice { display: flex; flex-direction: row; align-items: flex-start; padding: 10dp 12dp; border-radius: 4dp;
+  font-size: 12dp; border-width: 1dp; border-color: ${border-strong}; background-color: ${bg-elevated}; color: ${text}; }
+.hz-notice-dot { flex: 0 0 auto; width: 8dp; height: 8dp; border-radius: 4dp; margin: 4dp 10dp 0dp 0dp; background-color: ${text-dim}; }
+.hz-notice-title { font-weight: bold; color: ${white}; }
+.hz-notice.warn { background-color: ${warn-bg}; border-color: ${warn-border}; }
+.hz-notice.warn .hz-notice-dot { background-color: ${warn}; }
+.hz-notice.err  { background-color: ${err-bg}; border-color: ${err-border}; }
+.hz-notice.err  .hz-notice-dot { background-color: ${err}; }
+.hz-notice.info { background-color: ${info-bg}; border-color: ${info-border}; }
+.hz-notice.info .hz-notice-dot { background-color: ${info}; }
+
+.hz-progress { height: 6dp; border-radius: 3dp; background-color: ${bg-field}; overflow: hidden; }
+.hz-progress-bar { height: 6dp; border-radius: 3dp; background-color: ${accent}; }
+.hz-progress.indeterminate .hz-progress-bar { width: 30%; animation: hz-indet 1.2s linear infinite; }
+@keyframes hz-indet { 0% { margin-left: 0%; } 100% { margin-left: 70%; } }
+
+.hz-empty { display: flex; flex-direction: column; align-items: center; padding: 32dp 16dp; text-align: center;
+  border-width: 1dp; border-color: ${border-strong}; border-radius: 6dp; color: ${text-dim}; }

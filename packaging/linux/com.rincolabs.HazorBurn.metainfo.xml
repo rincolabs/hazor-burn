@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.rincolabs.HazorBurn</id>
+  <name>Hazor Burn</name>
+  <summary>GRBL laser cutting workspace</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Hazor Burn is a cross-platform desktop application for preparing GRBL laser cutting jobs.</p>
+  </description>
+  <launchable type="desktop-id">com.rincolabs.HazorBurn.desktop</launchable>
+  <url type="homepage">https://rincolabs.org/projects/hazor-burn/</url>
+  <url type="vcs-browser">https://github.com/rincolabs/hazor-burn</url>
+  <provides>
+    <binary>HazorBurn</binary>
+  </provides>
+</component>

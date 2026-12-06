@@ -1,0 +1,120 @@
+<!--
+	Firmware tab: the full GRBL `$n` settings editor, ported from the design
+	canvas' GrblSettings.dc.html -- everything from its search bar down. That
+	prototype was drawn to run standalone (its own header/footer window); here
+	it lives inside the Edit dialog, which already has both, so this partial
+	starts at the filter bar and ends at this tab's own Import/Export/Discard/
+	Read/Write footer. Reads/writes the `fws` model (MachineFirmwareSettings.hpp).
+
+	Edit-dialog-only, unlike the other machine panels: the wizard's Name & Save
+	step keeps the small read-only panel-firmware.rml it already had.
+-->
+<div style="display: flex; flex-direction: column; height: 100%; min-height: 0dp">
+
+	<!-- filter bar -->
+	<div style="display: flex; flex-direction: row; align-items: center; flex: 0 0 auto; padding: 10dp 18dp; background-color: ${bg-card}; border-bottom-width: 1dp; border-bottom-color: ${border-dark}">
+		<input class="hz-input" type="text" aria-label="Search parameters" placeholder="Search $ code or name" style="width: 220dp; flex: 0 0 auto" data-value="fws.query"/>
+		<div style="display: flex; flex-direction: row; flex-wrap: wrap; margin-left: 12dp; flex: 1 1 0dp; min-width: 0dp">
+			<button class="hz-btn sm" data-for="c : fws.chips" data-class-on="c.selected" style="margin-right: 6dp" data-event-click="fw_set_group(it_index)">{{c.label}}</button>
+		</div>
+		<label class="hz-toggle" style="flex: 0 0 auto">
+			<input type="checkbox" data-checked="fws.only_modified"/>
+			<span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span>
+			<span class="hz-toggle-label">Modified only</span>
+		</label>
+	</div>
+
+	<!-- table header -->
+	<div style="display: flex; flex-direction: row; align-items: center; flex: 0 0 auto; padding: 7dp 18dp; background-color: ${bg-header}; border-bottom-width: 1dp; border-bottom-color: ${border-dark}">
+		<div class="hz-t-eyebrow" style="width: 62dp; flex: 0 0 auto">Code</div>
+		<div class="hz-t-eyebrow" style="width: 210dp; flex: 0 0 auto">Parameter</div>
+		<div class="hz-t-eyebrow" style="width: 200dp; flex: 0 0 auto">Value</div>
+		<div class="hz-t-eyebrow" style="flex: 1 1 0dp; min-width: 0dp">Description</div>
+		<div class="hz-t-eyebrow" style="width: 150dp; flex: 0 0 auto; text-align: right">Status</div>
+	</div>
+
+	<!-- list -->
+	<div style="flex: 1 1 0dp; min-height: 0dp; overflow-y: auto; padding: 0dp">
+		<div data-if="fws.reading" style="padding: 14dp 18dp">
+			<div class="hz-t-label" style="margin-bottom: 8dp">Reading settings ($$)…</div>
+			<div class="hz-progress indeterminate"><div class="hz-progress-bar"></div></div>
+		</div>
+
+		<div data-for="r : fws.rows">
+			<div data-if="r.is_header" class="hz-row" style="padding: 10dp 18dp 6dp 18dp">
+				<span class="hz-t-section">{{r.title}}</span>
+				<span class="hz-t-hint" style="margin-left: 8dp">{{r.count}}</span>
+			</div>
+
+			<div data-if="!r.is_header" class="hz-row" style="min-height: 40dp; padding: 5dp 18dp; border-top-width: 1dp; border-top-color: ${border-subtle}" data-style-background-color="r.bg">
+				<div style="width: 62dp; flex: 0 0 auto; font-size: 12dp; font-weight: bold" data-style-color="r.code_color">{{r.code}}</div>
+				<div style="width: 210dp; flex: 0 0 auto; padding-right: 12dp; font-size: 13dp; color: ${text}">{{r.name}}</div>
+
+				<div style="width: 200dp; flex: 0 0 auto; padding-right: 16dp">
+					<div class="hz-num" data-if="r.is_num">
+						<input class="hz-input num" type="text" data-class-invalid="r.invalid" data-attr-value="r.value" data-attrif-disabled="fws.locked" data-event-change="fw_set_value(it_index)"/>
+						<span class="hz-unit">{{r.unit}}</span>
+					</div>
+					<input class="hz-input" type="text" data-if="r.is_text" data-attr-value="r.value" data-attrif-disabled="fws.locked" data-event-change="fw_set_value(it_index)"/>
+					<label class="hz-toggle" data-if="r.is_bool">
+						<input type="checkbox" data-attrif-checked="r.on" data-attrif-disabled="fws.locked" data-event-change="fw_toggle_bool(it_index)"/>
+						<span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span>
+						<span class="hz-toggle-label">{{r.bool_text}}</span>
+					</label>
+					<div class="hz-row" data-if="r.is_mask">
+						<label class="hz-check" style="margin-right: 12dp">
+							<input type="checkbox" data-attrif-checked="r.bit_x" data-attrif-disabled="fws.locked" data-event-click="fw_flip_bit_x(it_index)"/>
+							<span class="hz-check-box"><span class="hz-mark"></span></span>
+							<span class="hz-check-label">X</span>
+						</label>
+						<label class="hz-check" style="margin-right: 12dp">
+							<input type="checkbox" data-attrif-checked="r.bit_y" data-attrif-disabled="fws.locked" data-event-click="fw_flip_bit_y(it_index)"/>
+							<span class="hz-check-box"><span class="hz-mark"></span></span>
+							<span class="hz-check-label">Y</span>
+						</label>
+						<label class="hz-check" style="margin-right: 12dp">
+							<input type="checkbox" data-attrif-checked="r.bit_z" data-attrif-disabled="fws.locked" data-event-click="fw_flip_bit_z(it_index)"/>
+							<span class="hz-check-box"><span class="hz-mark"></span></span>
+							<span class="hz-check-label">Z</span>
+						</label>
+						<span class="hz-t-hint">= {{r.value}}</span>
+					</div>
+				</div>
+
+				<div style="flex: 1 1 0dp; min-width: 0dp; padding-right: 12dp">
+					<div class="hz-t-label" style="line-height: 16dp">{{r.desc}}</div>
+					<div class="hz-error-text" data-if="r.show_error">{{r.error}}</div>
+				</div>
+
+				<div style="width: 150dp; flex: 0 0 auto; display: flex; flex-direction: row; align-items: center; justify-content: flex-end">
+					<button class="hz-btn ghost sm" data-if="r.can_revert" style="margin-right: 6dp" data-event-click="fw_revert(it_index)">Revert</button>
+					<span data-if="r.has_badge" data-attr-class="r.badge_cls">{{r.badge}}</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="hz-empty" data-if="fws.no_results" style="margin: 18dp">
+			<div class="hz-t-section">No parameters match</div>
+			<div class="hz-t-label" style="margin-top: 4dp">Clear the search or pick another group.</div>
+		</div>
+	</div>
+
+	<!-- write confirmation -->
+	<div data-if="fws.confirming" class="hz-row" style="flex: 0 0 auto; padding: 10dp 18dp; background-color: ${warn-bg}; border-top-width: 1dp; border-top-color: ${warn-border}">
+		<span class="hz-notice-dot" style="background-color: ${warn}; margin: 0dp 10dp 0dp 0dp"></span>
+		<span class="hz-fill" style="font-size: 12dp; color: ${text}"><b style="color: ${white}">Write {{fws.change_count}} to EEPROM?</b> {{fws.confirm_list}}. The controller applies them immediately; keep the laser off.</span>
+		<button class="hz-btn ghost sm" style="margin-right: 8dp" data-event-click="fw_cancel_write">Cancel</button>
+		<button class="hz-btn primary sm" data-event-click="fw_do_write">Write</button>
+	</div>
+
+	<!-- footer -->
+	<div style="display: flex; flex-direction: row; align-items: center; flex: 0 0 auto; padding: 10dp 18dp; background-color: ${bg-header}; border-top-width: 1dp; border-top-color: ${border-dark}">
+		<button class="hz-btn" data-attrif-disabled="fws.locked" data-event-click="fw_import">Import…</button>
+		<button class="hz-btn" style="margin-left: 8dp" data-attrif-disabled="fws.locked" data-event-click="fw_export">Export…</button>
+		<div class="hz-fill"><span class="hz-footer-note" style="margin-left: 14dp">{{fws.footer_note}}</span></div>
+		<button class="hz-btn ghost" data-attrif-disabled="fws.discard_disabled" data-event-click="fw_discard">Discard</button>
+		<button class="hz-btn" style="margin-left: 8dp" data-attrif-disabled="fws.connect_disabled" data-event-click="fw_toggle_connect">{{fws.connect_label}}</button>
+		<button class="hz-btn" style="margin-left: 8dp" data-attrif-disabled="fws.read_disabled" data-event-click="fw_read">Read from controller</button>
+		<button class="hz-btn primary" style="margin-left: 8dp" data-attrif-disabled="fws.write_disabled" data-event-click="fw_ask_write">{{fws.write_label}}</button>
+	</div>
+</div>

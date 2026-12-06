@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="140mm"
+     height="100mm"
+     viewBox="0 0 140 100">
+
+  <!--
+    Hazor Burn — Vector Hardware Test Card (140 x 100 mm, 1 unit = 1 mm)
+    Layers:
+      Engrave_Fill        : Asymmetric "F" + hollow "O" ring (OD 16 mm, ID 8 mm)
+      Engrave_FillOffset  : 30 x 20 mm R4 rounded rectangle
+      Score_Calibration   : 40 mm ruler (10 mm ticks) + Ø 16 mm backlash circle & crosshair
+      Cut_SharedEdge      : Two 25 x 25 mm squares sharing edge at x = 95 mm (Overlap Removal)
+      Cut_Main            : 50 x 50 mm square + 50 x 25 mm inner-first plate (3 holes) + 20 x 20 mm Kerf-0 square
+      Cut_Kerf_02mm       : 20 x 20 mm square with Ø 10 mm hole as compound path (compare against Kerf-0 square)
+  -->
+
+  <g id="layer-engrave-fill"
+     inkscape:groupmode="layer"
+     inkscape:label="Engrave_Fill"
+     fill="none"
+     stroke="#1565c0"
+     stroke-width="0.25">
+    <!-- Asymmetric letter "F" inside 50x50 square (x: 18..34, y: 18..46) -->
+    <path id="asymmetric-F"
+          d="M 18 18 H 34 V 23 H 23 V 29 H 31 V 34 H 23 V 46 H 18 Z"/>
+    <!-- Hollow ring "O" (center 48,32; outer R=8 mm, inner R=4 mm) -->
+    <path id="hollow-O"
+          fill-rule="evenodd"
+          d="M 56 32 A 8 8 0 1 0 40 32 A 8 8 0 1 0 56 32 Z M 52 32 A 4 4 0 1 1 44 32 A 4 4 0 1 1 52 32 Z"/>
+  </g>
+
+  <g id="layer-engrave-fill-offset"
+     inkscape:groupmode="layer"
+     inkscape:label="Engrave_FillOffset"
+     fill="none"
+     stroke="#7b1fa2"
+     stroke-width="0.25">
+    <!-- 30 x 20 mm rounded rectangle (R = 4 mm), x: 70..100, y: 10..30 -->
+    <path id="fill-offset-pill"
+          d="M 74 10 H 96 A 4 4 0 0 1 100 14 V 26 A 4 4 0 0 1 96 30 H 74 A 4 4 0 0 1 70 26 V 14 A 4 4 0 0 1 74 10 Z"/>
+  </g>
+
+  <g id="layer-score-calibration"
+     inkscape:groupmode="layer"
+     inkscape:label="Score_Calibration"
+     fill="none"
+     stroke="#ef6c00"
+     stroke-width="0.25">
+    <!-- 40 mm calibration ruler (10 mm ticks) inside 50x50 square -->
+    <path id="ruler-40mm-base" d="M 18 53 H 58"/>
+    <path id="ruler-tick-0"  d="M 18 51 V 55"/>
+    <path id="ruler-tick-10" d="M 28 51 V 55"/>
+    <path id="ruler-tick-20" d="M 38 51 V 55"/>
+    <path id="ruler-tick-30" d="M 48 51 V 55"/>
+    <path id="ruler-tick-40" d="M 58 51 V 55"/>
+
+    <!-- Backlash / circularity target: Ø 16 mm circle + 20 mm crosshair centered at (119, 20) -->
+    <path id="backlash-circle-16mm"
+          d="M 127 20 A 8 8 0 1 0 111 20 A 8 8 0 1 0 127 20 Z"/>
+    <path id="backlash-cross-v" d="M 119 10 V 30"/>
+    <path id="backlash-cross-h" d="M 109 20 H 129"/>
+  </g>
+
+  <g id="layer-cut-shared-edge"
+     inkscape:groupmode="layer"
+     inkscape:label="Cut_SharedEdge"
+     fill="none"
+     stroke="#2e7d32"
+     stroke-width="0.25">
+    <!-- Two 25 x 25 mm squares sharing the vertical edge at x = 95, y = 40..65 -->
+    <path id="shared-edge-left"  d="M 70 40 H 95 V 65 H 70 Z"/>
+    <path id="shared-edge-right" d="M 95 40 H 120 V 65 H 95 Z"/>
+  </g>
+
+  <g id="layer-cut-main"
+     inkscape:groupmode="layer"
+     inkscape:label="Cut_Main"
+     fill="none"
+     stroke="#c62828"
+     stroke-width="0.25">
+    <!-- 50 x 50 mm calibration outer square (x: 10..60, y: 10..60) -->
+    <path id="calibration-square-50mm" d="M 10 10 H 60 V 60 H 10 Z"/>
+
+    <!-- Inner-first plate: 50 x 25 mm outer contour with 3 internal holes (all in same Cut op) -->
+    <path id="inner-first-outer-50x25" d="M 10 68 H 60 V 93 H 10 Z"/>
+    <path id="inner-first-hole-8mm"
+          d="M 26 80.5 A 4 4 0 1 0 18 80.5 A 4 4 0 1 0 26 80.5 Z"/>
+    <path id="inner-first-hole-sq10mm"
+          d="M 30 75.5 H 40 V 85.5 H 30 Z"/>
+    <path id="inner-first-hole-12mm"
+          d="M 56 80.5 A 6 6 0 1 0 44 80.5 A 6 6 0 1 0 56 80.5 Z"/>
+
+    <!-- Reference 20 x 20 mm square (Kerf = 0 mm) -->
+    <path id="kerf-ref-20mm" d="M 70 72 H 90 V 92 H 70 Z"/>
+  </g>
+
+  <g id="layer-cut-kerf-02mm"
+     inkscape:groupmode="layer"
+     inkscape:label="Cut_Kerf_02mm"
+     fill="none"
+     stroke="#ad1457"
+     stroke-width="0.25">
+    <!-- 20 x 20 mm square + Ø 10 mm center hole as a compound path for Kerf = 0.2 mm (Auto) comparison -->
+    <path id="kerf-02-part-20mm"
+          fill-rule="evenodd"
+          d="M 100 72 H 120 V 92 H 100 Z M 115 82 A 5 5 0 1 1 105 82 A 5 5 0 1 1 115 82 Z"/>
+  </g>
+
+</svg>

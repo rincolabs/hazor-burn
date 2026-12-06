@@ -1,0 +1,53 @@
+<!--
+	Laser power and mode ($30 / $31 / $32).
+	Shared by the wizard's Laser step and the Edit dialog's Laser tab.
+	A value the controller reported is shown as a reading; one it did not
+	report becomes an editable field. Reads the `laser` model.
+-->
+<div class="hz-stack">
+	<div class="hz-notice warn" data-if="laser.mode_off"><span class="hz-notice-dot"></span><span><span class="hz-notice-title">Laser Mode ($32) is off.</span> The controller will pause at every power change, leaving burn marks on corners. Send <b>$32=1</b> from the console to turn it on.</span></div>
+	<div class="hz-notice info" data-if="laser.max_manual"><span class="hz-notice-dot"></span><span><span class="hz-notice-title">Maximum power was not reported.</span> Enter the S value that means 100% for this controller (usually 1000 or 255).</span></div>
+
+	<div class="hz-group">
+		<div class="hz-group-head"><div class="hz-group-title"><span>Laser power</span></div></div>
+		<div class="hz-group-body">
+			<div class="hz-field">
+				<label class="hz-label" for="lz-max" style="width: 180dp">Maximum power <span class="hz-t-hint">$30</span></label>
+				<div class="hz-control hz-row">
+					<div class="hz-readout hz-fill" data-if="laser.max_detected"><span>{{laser.max}}</span><span class="hz-unit">S</span></div>
+					<div class="hz-num hz-fill" data-if="laser.max_manual">
+						<input id="lz-max" class="hz-input num" type="text" data-attr-class="laser.max_input_cls" data-value="laser.max"/>
+						<span class="hz-unit">S</span>
+					</div>
+					<span class="hz-badge" style="margin-left: 10dp; width: 74dp; text-align: center" data-attr-class="laser.max_badge_cls">{{laser.max_badge}}</span>
+				</div>
+			</div>
+			<div class="hz-field">
+				<label class="hz-label" for="lz-min" style="width: 180dp">Minimum power <span class="hz-t-hint">$31</span></label>
+				<div class="hz-control hz-row">
+					<div class="hz-readout hz-fill" data-if="laser.min_detected"><span>{{laser.min}}</span><span class="hz-unit">S</span></div>
+					<div class="hz-num hz-fill" data-if="laser.min_manual">
+						<input id="lz-min" class="hz-input num" type="text" data-value="laser.min"/>
+						<span class="hz-unit">S</span>
+					</div>
+					<span class="hz-badge" style="margin-left: 10dp; width: 74dp; text-align: center" data-attr-class="laser.min_badge_cls">{{laser.min_badge}}</span>
+				</div>
+			</div>
+		</div>
+		<div class="hz-sep"></div>
+		<div class="hz-group-body">
+			<div class="hz-field">
+				<span class="hz-label" style="width: 180dp">Laser Mode <span class="hz-t-hint">$32</span></span>
+				<div class="hz-control hz-row">
+					<div class="hz-readout hz-fill" data-if="laser.mode_detected" data-attr-class="laser.mode_read_cls"><span>{{laser.mode_text}}</span></div>
+					<label class="hz-toggle hz-fill" data-if="laser.mode_manual">
+						<input type="checkbox" data-checked="laser.mode"/>
+						<span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span>
+						<span class="hz-toggle-label">{{laser.mode_text}}</span>
+					</label>
+					<span class="hz-badge" style="margin-left: 10dp; width: 74dp; text-align: center" data-attr-class="laser.mode_badge_cls">{{laser.mode_badge}}</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

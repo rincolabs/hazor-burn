@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Hazor Burn
+Comment=GRBL laser cutting workspace
+Exec=HazorBurn %F
+Icon=com.rincolabs.HazorBurn
+Categories=Graphics;Engineering;
+MimeType=image/png;image/jpeg;image/tiff;image/webp;
+Terminal=false
+StartupNotify=true

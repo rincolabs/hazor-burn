@@ -1,0 +1,131 @@
+<rml>
+<head>
+	<title>Add Machine</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<!--
+	data-model goes on this div and NOT on <body>: a structural data view
+	(data-for) is built once, while the parser is still reading the element's
+	raw inner markup, and at that point <body>'s own attributes have not been
+	applied yet, so a data-for under a <body data-model> silently stays an
+	ordinary element. Plain views ({{x}}, data-if, data-value) survive it --
+	they are re-applied when the model reaches the subtree -- which makes the
+	failure look like "only the loops are broken".
+-->
+<div class="hz-root hz-dialog" data-model="add_machine">
+
+	<div class="hz-header">
+		<div class="hz-t-title">{{header_title}}</div>
+		<span class="hz-t-hint">{{step_counter}}</span>
+	</div>
+
+	<div style="display: flex; flex-direction: row; flex: 1 1 0dp; min-height: 0dp">
+
+		<!-- ETAPAS -->
+		<div class="hz-steps">
+			<button class="hz-step" data-for="s : steps" data-class-current="s.current" data-class-done="s.done"
+				data-attrif-disabled="s.locked" data-event-click="go_step(it_index)">
+				<span class="hz-step-index">{{s.n}}</span>
+				<span><div class="hz-step-label">{{s.label}}</div><div class="hz-step-sub">{{s.sub}}</div></span>
+			</button>
+		</div>
+
+		<div class="hz-body" style="flex: 1 1 0dp; min-width: 0dp; padding: 20dp 22dp">
+
+			<!-- 1 · CONNECT: descoberta + identificacao no mesmo passo -->
+			<div data-if="is_step1">
+				<div class="hz-row hz-between hz-top">
+					<div>
+						<div class="hz-t-title">Connect your machine</div>
+						<div class="hz-t-label" style="margin-top: 4dp">Plug it in over USB and switch it on. Each port is probed and its controller identified automatically.</div>
+					</div>
+					<button class="hz-btn sm" data-attrif-disabled="scanning" data-event-click="refresh">Refresh Devices</button>
+				</div>
+
+				<div class="hz-row" style="margin-top: 16dp">
+					<span class="hz-t-section">{{scan_label}}</span>
+				</div>
+				<div class="hz-progress indeterminate" style="margin-top: 8dp" data-if="scanning"><div class="hz-progress-bar"></div></div>
+
+				<div style="margin-top: 12dp">
+					<button class="hz-card-select" data-for="d : devices" data-class-selected="d.selected"
+						data-attrif-disabled="d.locked" data-event-click="pick(it_index)">
+						<span class="hz-radio"></span>
+						<span class="hz-fill">
+							<div class="hz-card-title">{{d.title}}</div>
+							<div class="hz-card-sub">{{d.sub}}</div>
+							<div class="hz-card-detail" data-if="d.show_detail" data-attr-class="d.detail_cls">{{d.detail}}</div>
+						</span>
+						<span class="hz-badge" data-attr-class="d.badge_cls">{{d.badge}}</span>
+					</button>
+				</div>
+
+				<div class="hz-notice err" style="margin-top: 12dp" data-if="show_empty"><span class="hz-notice-dot"></span><span><span class="hz-notice-title">No machines found.</span> Check the USB cable and power, close other programs that may hold the port, and make sure you have permission to open serial devices.</span></div>
+
+				<div class="hz-row hz-between" style="margin-top: 16dp">
+					<span class="hz-t-label">{{manual_prompt}}</span>
+					<button class="hz-btn sm" data-attr-class="manual_btn_cls" data-event-click="toggle_manual">Connect manually</button>
+				</div>
+				<div style="margin-top: 10dp" data-if="manual_open">
+					<include src="panel-connection.rml"/>
+				</div>
+			</div>
+
+			<!-- 2 · WORKSPACE -->
+			<div data-if="is_step2">
+				<div class="hz-t-title">Work area and origin</div>
+				<div class="hz-t-label" style="margin: 4dp 0dp 14dp 0dp">Confirm the usable area and where (0, 0) sits on the bed.</div>
+				<include src="panel-workspace.rml"/>
+			</div>
+
+			<!-- 3 · LASER -->
+			<div data-if="is_step3">
+				<div class="hz-t-title">Laser</div>
+				<div class="hz-t-label" style="margin: 4dp 0dp 14dp 0dp">Power range and laser mode as reported by {{fw_name}}.</div>
+				<include src="panel-laser.rml"/>
+			</div>
+
+			<!-- 4 · NAME & SAVE -->
+			<div data-if="is_step4">
+				<div class="hz-notice info" style="margin-bottom: 14dp" data-if="saved"><span class="hz-notice-dot"></span><span><span class="hz-notice-title">{{gen_name}} was added.</span> You can change any of these settings later in Edit Machine.</span></div>
+				<div class="hz-t-title">Name and save</div>
+				<div class="hz-t-label" style="margin: 4dp 0dp 14dp 0dp">Give the machine a name and check the summary.</div>
+
+				<include src="panel-general.rml"/>
+
+				<div style="display: flex; flex-direction: row; align-items: stretch; margin-top: 14dp">
+					<div class="hz-group hz-fill" data-for="g : summary" data-style-margin-right="g.mr">
+						<div class="hz-group-head" style="padding: 8dp 8dp 8dp 14dp">
+							<div class="hz-group-title"><span>{{g.title}}</span></div>
+							<button class="hz-btn ghost sm" data-event-click="go_step(it_index)">Edit</button>
+						</div>
+						<div class="hz-group-body" style="padding: 8dp 14dp">
+							<div class="hz-kv" data-for="r : g.rows"><span class="hz-kv-k">{{r.k}}</span><span class="hz-kv-v">{{r.v}}</span></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="hz-notice warn" style="margin-top: 14dp" data-if="has_pending"><span class="hz-notice-dot"></span>
+					<span><span class="hz-notice-title">Before your first job</span>
+						<div data-for="p : pending" style="margin-top: 3dp">{{p.text}}</div>
+					</span>
+				</div>
+
+				<button class="hz-btn ghost sm" style="margin-top: 12dp" data-event-click="toggle_fw">{{fw_toggle_label}}</button>
+				<div style="margin-top: 8dp" data-if="show_fw">
+					<include src="panel-firmware.rml"/>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="hz-footer">
+		<button class="hz-btn ghost" data-event-click="cancel">{{cancel_label}}</button>
+		<div class="hz-fill"><span class="hz-footer-note" style="margin-left: 12dp">{{footer_note}}</span></div>
+		<button class="hz-btn" data-attrif-disabled="back_disabled" data-event-click="go_back">Back</button>
+		<button class="hz-btn primary" data-attrif-disabled="continue_disabled" data-event-click="go_next">{{continue_label}}</button>
+	</div>
+</div>
+</body>
+</rml>

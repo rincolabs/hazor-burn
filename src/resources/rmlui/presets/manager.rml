@@ -1,0 +1,175 @@
+<!--
+	Preset Manager: machine models, materials, operations, operation flows,
+	positions and macros for one machine. Ported from the design canvas'
+	PresetManager.dc.html, adapted where the mockup's fields diverge from
+	what the application already implements (feat-preset-manager.md
+	priority 3) -- see PresetManagerScreen.cpp for the exact deltas.
+
+	Selection mode (select_mode) hides the Library nav and the
+	New/Duplicate/Delete actions, fixes the category to whichever preset
+	kind the caller asked for, and swaps the footer's Close for a
+	Select/Cancel pair. It is a variation of this same document, not a
+	separate screen.
+-->
+<rml>
+<head>
+	<title>Preset Manager</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<div class="hz-root hz-dialog" data-model="preset_manager" style="width: 100%; height: 100%">
+
+	<div class="hz-header">
+		<div class="hz-header-text">
+			<div class="hz-t-title">{{dialog_title}}</div>
+			<div class="hz-t-hint">{{dialog_sub}}</div>
+		</div>
+		<div class="hz-row">
+			<span class="hz-t-label" style="margin-right: 8dp">Machine</span>
+			<div class="hz-combo" style="width: 220dp">
+				<div class="hz-combo-backdrop" data-if="machine_open" data-event-click="close_combos"></div>
+				<button class="hz-combo-field" data-event-click="toggle_machine_picker"><span>{{machine_label}}</span><span class="hz-select-arrow"></span></button>
+				<div class="hz-combo-menu" data-if="machine_open">
+					<div class="hz-combo-option" data-for="m : machine_options" data-class-selected="m.selected" data-event-click="pick_machine(it_index)">{{m.label}}</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div style="display: flex; flex-direction: row; flex: 1 1 0dp; min-height: 0dp">
+
+		<div class="hz-steps" style="width: 196dp" data-if="show_library">
+			<div class="hz-steps-title hz-t-eyebrow">Library</div>
+			<button class="hz-step" data-for="c : cats" data-class-current="c.current" data-attrif-disabled="c.locked" style="justify-content: space-between" data-event-click="select_category(it_index)">
+				<span><div class="hz-step-label">{{c.label}}</div><div class="hz-step-sub">{{c.sub}}</div></span>
+				<span class="hz-badge">{{c.count}}</span>
+			</button>
+			<div class="hz-help" style="padding: 12dp 8dp 0dp 8dp; line-height: 15dp">Models and materials are shared by every machine. Operations, flows and positions belong to the machine selected above.</div>
+		</div>
+
+		<div style="width: 330dp; flex: 0 0 auto; display: flex; flex-direction: column; border-right-width: 1dp; border-right-color: ${border-dark}">
+			<div style="padding: 12dp 14dp; border-bottom-width: 1dp; border-bottom-color: ${border-subtle}">
+				<div class="hz-row">
+					<input class="hz-input hz-fill" type="text" aria-label="Search presets" placeholder="{{search_ph}}" data-attr-value="query" data-event-change="query_changed"/>
+					<button class="hz-btn primary sm" style="margin-left: 8dp; height: 30dp" data-if="!select_mode" data-attrif-disabled="lock_list" data-event-click="create_new">New</button>
+				</div>
+				<div data-if="show_no_model_banner" style="margin-top: 10dp; padding: 8dp 10dp; border-radius: 4dp; border-width: 1dp; border-color: ${warn-banner-border}; background-color: ${warn-banner-bg}">
+					<span class="hz-t-hint" style="line-height: 15dp">{{no_model_note}}</span>
+				</div>
+				<div class="hz-row" style="margin-top: 10dp; flex-wrap: wrap">
+					<button class="hz-btn sm" data-for="f : chips" data-class-on="f.on" style="margin: 0dp 6dp 6dp 0dp" data-event-click="select_chip(it_index)">{{f.label}}</button>
+				</div>
+				<div class="hz-row" data-if="show_src_filter" style="margin-top: 2dp">
+					<span class="hz-t-hint" style="margin-right: 8dp">Source</span>
+					<div class="hz-combo hz-fill">
+						<div class="hz-combo-backdrop" data-if="src_filter_open" data-event-click="close_combos"></div>
+						<button class="hz-combo-field" data-event-click="toggle_source_filter"><span>{{src_filter_label}}</span><span class="hz-select-arrow"></span></button>
+						<div class="hz-combo-menu" data-if="src_filter_open">
+							<div class="hz-combo-option" data-for="o : src_filter_options" data-class-selected="o.selected" data-event-click="select_source_filter(it_index)">{{o.label}}</div>
+						</div>
+					</div>
+				</div>
+				<div class="hz-row" data-if="show_thk_filter" style="margin-top: 2dp">
+					<span class="hz-t-hint" style="margin-right: 8dp">Thickness</span>
+					<div class="hz-combo hz-fill">
+						<div class="hz-combo-backdrop" data-if="thk_open" data-event-click="close_combos"></div>
+						<button class="hz-combo-field" data-event-click="toggle_thickness_picker"><span>{{thk_label}}</span><span class="hz-select-arrow"></span></button>
+						<div class="hz-combo-menu" data-if="thk_open">
+							<div class="hz-combo-option" data-for="o : thk_options" data-class-selected="o.selected" data-event-click="select_thickness(it_index)">{{o.label}}</div>
+						</div>
+					</div>
+				</div>
+				<div class="hz-row" data-if="show_mat_filter" style="margin-top: 2dp">
+					<span class="hz-t-hint" style="margin-right: 8dp">Material</span>
+					<div class="hz-combo hz-fill">
+						<div class="hz-combo-backdrop" data-if="mat_filter_open" data-event-click="close_combos"></div>
+						<button class="hz-combo-field" data-event-click="toggle_material_filter"><span>{{mat_filter_label}}</span><span class="hz-select-arrow"></span></button>
+						<div class="hz-combo-menu" data-if="mat_filter_open">
+							<div class="hz-combo-option" data-for="o : mat_filter_options" data-class-selected="o.selected" data-event-click="select_material_filter(it_index)">{{o.label}}</div>
+						</div>
+					</div>
+				</div>
+				<div class="hz-row" data-if="show_other_materials_banner" style="margin-top: 8dp">
+					<span class="hz-t-hint hz-fill">{{other_materials_note}}</span>
+					<button class="hz-btn ghost sm" data-event-click="show_other_materials">Show anyway</button>
+				</div>
+			</div>
+			<div style="flex: 1 1 0dp; min-height: 0dp; overflow-y: auto; padding: 10dp 14dp">
+				<button class="hz-card-select" data-for="it : items" data-class-selected="it.selected" style="padding: 10dp 12dp" data-attrif-disabled="it.locked" data-event-click="select_item(it_index)">
+					<span class="hz-fill">
+						<div class="hz-row"><span class="hz-card-title hz-fill">{{it.name}}</span><span class="{{it.tag_cls}}" data-if="it.has_tag">{{it.tag}}</span></div>
+						<div class="hz-card-sub">{{it.sub}}</div>
+					</span>
+				</button>
+				<div class="hz-empty" data-if="empty_list">
+					<div class="hz-t-section">{{empty_title}}</div>
+					<div class="hz-t-label" style="margin-top: 4dp">{{empty_text}}</div>
+				</div>
+			</div>
+		</div>
+
+		<div style="flex: 1 1 0dp; min-width: 0dp; display: flex; flex-direction: column">
+			<div class="hz-empty" style="margin: 22dp" data-if="no_sel">
+				<div class="hz-t-section">Nothing selected</div>
+				<div class="hz-t-label" style="margin-top: 4dp">Pick a preset from the list or create a new one.</div>
+			</div>
+
+			<!-- hz-col, never an inline "display: flex": RmlUi's data-if turns
+			     an element back on by REMOVING its local display property, so an
+			     inline one is destroyed the first time the condition is true and
+			     the element silently falls back to display: block. -->
+			<div class="hz-col" style="flex: 1 1 0dp; min-height: 0dp" data-if="has_sel">
+				<div class="hz-row hz-between" style="padding: 14dp 20dp; border-bottom-width: 1dp; border-bottom-color: ${border-subtle}">
+					<div>
+						<div class="hz-row"><span class="hz-t-title">{{detail_title}}</span><span class="{{detail_badge_cls}}" style="margin-left: 10dp">{{detail_badge}}</span></div>
+						<div class="hz-t-hint" style="margin-top: 3dp; font-family: monospace">{{detail_id}}</div>
+					</div>
+					<div class="hz-row" data-if="!select_mode">
+						<span class="hz-t-hint" style="margin-right: 10dp" data-if="read_only">Built-in, read-only &#8212; Duplicate to edit</span>
+						<button class="hz-btn sm" style="margin-right: 8dp" data-attrif-disabled="lock_actions" data-event-click="duplicate">Duplicate</button>
+						<button class="hz-btn danger sm" data-if="!read_only" data-attrif-disabled="lock_actions" data-event-click="ask_delete">Delete</button>
+					</div>
+				</div>
+
+				<div style="padding: 12dp 20dp; background-color: ${err-bg}; border-bottom-width: 1dp; border-bottom-color: ${err-border}" data-if="confirming_delete">
+					<div class="hz-t-section">Delete &#8220;{{detail_title}}&#8221;?</div>
+					<div class="hz-t-label" style="margin-top: 4dp; line-height: 17dp">{{delete_text}}</div>
+					<div style="font-size: 12dp; margin-top: 3dp" data-for="r : delete_refs">&#183; {{r.text}}</div>
+					<div class="hz-row" style="margin-top: 10dp" data-if="!material_has_ops">
+						<button class="hz-btn ghost sm" style="margin-right: 8dp" data-event-click="cancel_delete">Cancel</button>
+						<button class="hz-btn danger sm" data-event-click="confirm_delete">{{delete_label}}</button>
+					</div>
+					<div class="hz-row" style="margin-top: 10dp" data-if="material_has_ops">
+						<button class="hz-btn ghost sm" style="margin-right: 8dp" data-event-click="cancel_delete">Cancel</button>
+						<button class="hz-btn sm" style="margin-right: 8dp" data-event-click="keep_operations">Keep operations</button>
+						<button class="hz-btn danger sm" data-event-click="confirm_delete">Delete operations</button>
+					</div>
+				</div>
+
+				<div style="flex: 1 1 0dp; min-height: 0dp; overflow-y: auto; padding: 16dp 20dp">
+					<div data-if="is_model"><include src="panel-model.rml"/></div>
+					<div data-if="is_mat"><include src="panel-material.rml"/></div>
+					<div data-if="is_op"><include src="panel-operation.rml"/></div>
+					<div data-if="is_flow"><include src="panel-flow.rml"/></div>
+					<div data-if="is_pos"><include src="panel-position.rml"/></div>
+					<div data-if="is_mac"><include src="panel-macro.rml"/></div>
+				</div>
+
+				<div class="hz-row" style="padding: 10dp 20dp; border-top-width: 1dp; border-top-color: ${border-subtle}; background-color: ${bg-card}" data-if="!select_mode">
+					<span class="hz-t-hint hz-fill">{{meta}}</span>
+					<button class="hz-btn ghost sm" style="margin-right: 8dp" data-attrif-disabled="revert_disabled" data-event-click="revert">{{revert_label}}</button>
+					<button class="hz-btn primary sm" data-attrif-disabled="save_disabled" data-event-click="save">Save</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="hz-footer">
+		<span class="hz-footer-note">{{footer_note}}</span>
+		<div class="hz-fill"></div>
+		<button class="hz-btn ghost" data-event-click="close_dialog">{{close_label}}</button>
+		<button class="hz-btn primary" style="margin-left: 8dp" data-if="select_mode" data-attrif-disabled="select_disabled" data-event-click="select_preset">{{select_label}}</button>
+	</div>
+</div>
+</body>
+</rml>

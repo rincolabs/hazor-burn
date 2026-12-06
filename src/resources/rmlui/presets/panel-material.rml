@@ -1,0 +1,45 @@
+<!--
+	Material: cadastrada uma unica vez (global, not per machine). Which
+	machine's library shows it is derived from whether that machine has an
+	OperationPreset naming it -- see mat_ops below -- never a stored list,
+	per the revision in feat-preset-manager.md.
+-->
+<div class="hz-field"><label class="hz-label" for="pm-mat-name">Name</label><div class="hz-control"><input id="pm-mat-name" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="mat.name"/></div></div>
+<div class="hz-two" style="margin-top: 8dp">
+	<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-mat-cat">Material category</label><div class="hz-control hz-select"><select id="pm-mat-cat" data-attrif-disabled="read_only" data-value="mat.category"><option value="Wood">Wood</option><option value="Plywood">Plywood</option><option value="MDF">MDF</option><option value="Acrylic">Acrylic</option><option value="Leather">Leather</option><option value="Paper">Paper</option><option value="Cardboard">Cardboard</option><option value="Fabric">Fabric</option><option value="Metal">Metal</option><option value="Other">Other</option></select><span class="hz-select-arrow"></span></div></div></div>
+	<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-mat-type">Material type</label><div class="hz-control"><input id="pm-mat-type" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="mat.type"/></div></div></div>
+</div>
+<div style="display: flex; flex-direction: row; margin-top: 10dp">
+	<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-mat-thk">Thickness</label><div class="hz-control hz-num"><input id="pm-mat-thk" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="mat.thickness_mm"/><span class="hz-unit">mm</span></div></div></div>
+	<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-mat-w">Width (optional)</label><div class="hz-control hz-num"><input id="pm-mat-w" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="mat.width_mm"/><span class="hz-unit">mm</span></div></div></div>
+	<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-mat-h">Height (optional)</label><div class="hz-control hz-num"><input id="pm-mat-h" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="mat.height_mm"/><span class="hz-unit">mm</span></div></div></div>
+</div>
+
+<div class="hz-group" style="margin-top: 16dp">
+	<div class="hz-group-head"><div class="hz-group-title">Image</div></div>
+	<div class="hz-group-body" style="display: flex; flex-direction: row; align-items: center">
+		<img data-if="mat_has_image" data-attr-src="mat_image_path" style="width: 72dp; height: 72dp; border-radius: 4dp; border-width: 1dp; border-color: ${border-subtle}; margin-right: 14dp"/>
+		<div class="hz-empty" data-if="!mat_has_image" style="width: 72dp; height: 72dp; padding: 0dp; margin-right: 14dp; border-width: 1dp; border-color: ${border-subtle}; border-radius: 4dp; align-items: center; justify-content: center"><span class="hz-t-hint">No image</span></div>
+		<div>
+			<button class="hz-btn sm" data-attrif-disabled="read_only" data-event-click="mat_browse_image">Choose image&#8230;</button>
+			<button class="hz-btn ghost sm" style="margin-left: 8dp" data-if="mat_has_image" data-attrif-disabled="read_only" data-event-click="mat_clear_image">Remove</button>
+		</div>
+	</div>
+</div>
+
+<div class="hz-group" style="margin-top: 16dp">
+	<div class="hz-group-head"><div class="hz-group-title">Processing presets</div><span class="hz-t-hint">Operations on this machine, for this material</span></div>
+	<div class="hz-group-body">
+		<div class="hz-row" data-for="o : mat_ops" style="padding: 5dp 0dp; border-bottom-width: 1dp; border-bottom-color: ${border-subtle}">
+			<span class="{{o.type_cls}}" style="width: 72dp; text-align: center">{{o.type}}</span>
+			<span class="hz-fill" style="margin-left: 10dp; font-size: 13dp">{{o.name}}</span>
+			<span class="hz-t-hint">{{o.summary}}</span>
+		</div>
+		<div class="hz-t-label" data-if="mat_no_ops">No operations for this material on this machine yet.</div>
+		<div class="hz-help">{{mat_generic_note}}</div>
+		<button class="hz-btn sm" style="margin-top: 10dp" data-if="!select_mode" data-attrif-disabled="lock_actions" data-event-click="mat_new_operation">New operation for this material&#8230;</button>
+	</div>
+</div>
+
+<div class="hz-field" style="margin-top: 16dp"><label class="hz-label" for="pm-mat-notes">Notes</label><div class="hz-control"><input id="pm-mat-notes" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="mat.notes"/></div></div>
+<div class="hz-field"><label class="hz-label" for="pm-mat-tags">Tags</label><div class="hz-control"><input id="pm-mat-tags" class="hz-input" type="text" placeholder="comma separated" data-attrif-disabled="read_only" data-value="mat.tags"/></div></div>

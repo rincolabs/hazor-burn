@@ -1,0 +1,34 @@
+<!--
+	Operation Flow preset: a saved, ordered chain of Operation preset
+	REFERENCES for this machine (never copies -- editing an Operation
+	preset updates every flow that steps through it). No built-in flows.
+-->
+<div class="hz-field"><label class="hz-label" for="pm-flow-name">Name</label><div class="hz-control"><input id="pm-flow-name" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="flow.name"/></div></div>
+<div class="hz-field"><label class="hz-label" for="pm-flow-desc">Description</label><div class="hz-control"><input id="pm-flow-desc" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="flow.description"/></div></div>
+
+<div class="hz-row hz-between" style="margin-top: 14dp" data-if="!read_only">
+	<span class="hz-t-section">Steps</span>
+	<div class="hz-combo" style="width: 260dp">
+		<div class="hz-combo-backdrop" data-if="flow_add_open" data-event-click="close_combos"></div>
+		<button class="hz-combo-field" data-event-click="flow_toggle_add"><span>{{flow_add_label}}</span><span class="hz-select-arrow"></span></button>
+		<div class="hz-combo-menu" data-if="flow_add_open">
+			<div class="hz-combo-option" data-for="o : flow_add_options" data-event-click="flow_add_step(it_index)">{{o.label}}</div>
+		</div>
+	</div>
+</div>
+<div class="hz-t-section" style="margin-top: 14dp" data-if="read_only">Steps</div>
+
+<div style="margin-top: 10dp">
+	<div style="display: flex; flex-direction: row; align-items: center; padding: 6dp 8dp; margin-bottom: 4dp; border-radius: 4dp; border-width: 1dp; border-color: ${border-subtle}; background-color: ${bg-card}" data-for="s : flow_step_rows">
+		<label class="hz-check" style="margin-right: 8dp"><input type="checkbox" aria-label="Enable step {{s.name}}" data-attrif-checked="s.enabled" data-attrif-disabled="read_only" data-event-change="flow_toggle_step(it_index)"/><span class="hz-check-box"><span class="hz-mark"></span></span></label>
+		<span class="{{s.type_badge_cls}}" style="width: 72dp; text-align: center">{{s.type_badge}}</span>
+		<span class="hz-fill" style="margin-left: 10dp; font-size: 13dp">{{s.name}}</span>
+		<span class="hz-t-hint" style="margin-right: 8dp">{{s.summary}}</span>
+		<button class="hz-btn ghost sm" aria-label="Move step up" data-attrif-disabled="s.up_off || read_only" data-event-click="flow_move_up(it_index)">&#8593;</button>
+		<button class="hz-btn ghost sm" aria-label="Move step down" data-attrif-disabled="s.down_off || read_only" data-event-click="flow_move_down(it_index)">&#8595;</button>
+		<button class="hz-btn ghost sm" data-attrif-disabled="read_only" data-event-click="flow_remove_step(it_index)">Remove</button>
+	</div>
+	<div class="hz-t-label" data-if="flow_no_steps">No operations in this flow yet. Add one above.</div>
+</div>
+
+<div class="hz-field" style="margin-top: 16dp"><label class="hz-label" for="pm-flow-notes">Notes</label><div class="hz-control"><input id="pm-flow-notes" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="flow.notes"/></div></div>

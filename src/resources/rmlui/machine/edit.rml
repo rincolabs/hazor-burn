@@ -1,0 +1,50 @@
+<rml>
+<head>
+	<title>Edit Machine</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<!-- data-model belongs on this div, not on <body>: see wizard.rml. -->
+<div class="hz-root hz-dialog" data-model="edit_machine">
+
+	<div class="hz-header">
+		<div class="hz-header-text">
+			<div class="hz-t-title">{{title}}</div>
+			<div class="hz-t-hint">{{subtitle}}</div>
+		</div>
+		<span class="hz-badge" data-attr-class="conn_badge_cls">{{conn_badge}}</span>
+	</div>
+
+	<div class="hz-tabs">
+		<button class="hz-tab" data-for="t : tabs" data-class-current="t.current" data-event-click="select_tab(it_index)"><span>{{t.label}}</span><span class="hz-tab-dot" data-if="t.dot" data-attr-class="t.dot_cls"></span></button>
+	</div>
+
+	<!-- The Firmware tab's own list/footer are laid out edge-to-edge (see
+	     panel-firmware-settings.rml), so the padding every other tab wants
+	     sits on each of THEIR wrappers instead of on hz-body itself. -->
+	<div class="hz-body" style="padding: 0dp">
+		<div data-if="is_general" style="padding: 20dp 22dp">
+			<include src="panel-general.rml"/>
+		</div>
+		<div data-if="is_workspace" style="padding: 20dp 22dp">
+			<include src="panel-workspace.rml"/>
+		</div>
+		<div data-if="is_laser" style="padding: 20dp 22dp">
+			<include src="panel-laser.rml"/>
+		</div>
+		<div data-if="is_connection" style="padding: 20dp 22dp">
+			<include src="panel-connection.rml"/>
+		</div>
+		<div data-if="is_firmware" class="hz-col" style="height: 100%">
+			<include src="panel-firmware-settings.rml"/>
+		</div>
+	</div>
+
+	<div class="hz-footer">
+		<button class="hz-btn ghost" data-event-click="cancel">{{cancel_label}}</button>
+		<div class="hz-fill"><span class="hz-footer-note" style="margin-left: 12dp">{{footer_note}}</span></div>
+		<button class="hz-btn primary" data-attrif-disabled="save_disabled" data-event-click="save">Save Changes</button>
+	</div>
+</div>
+</body>
+</rml>

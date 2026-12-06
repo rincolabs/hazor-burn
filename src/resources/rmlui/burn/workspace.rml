@@ -1,0 +1,131 @@
+<!--
+	Burn workspace: a confirm-before-firing dialog, opened from the
+	Operation Flow panel's Burn button. Ported from the design canvas'
+	BurnWorkspaceV2.dc.html, with its hand-drawn preview (grid, fake
+	objects, legend) dropped entirely -- #burn-canvas-host below is an empty
+	box whose box BurnWorkspaceDialog reads (RmlUiView::elementRect) to park
+	the real MachineViewport over it, so the animated canvas is the same
+	widget every other machine window already uses, not a second picture of
+	one.
+-->
+<rml>
+<head>
+	<title>Burn</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<div class="hz-root hz-dialog" data-model="burn_workspace" style="width: 100%; height: 100%">
+
+	<div class="hz-header" style="height: 48dp">
+		<div class="hz-row">
+			<span class="hz-t-title">Burn</span>
+			<span class="hz-t-hint" style="margin-left: 14dp">{{project_line}}</span>
+		</div>
+		<div class="hz-row">
+			<span class="hz-t-hint" style="margin-right: 10dp">{{machine_line}}</span>
+			<span class="hz-badge" data-attr-class="conn_cls">{{conn_label}}</span>
+		</div>
+	</div>
+
+	<div style="display: flex; flex-direction: row; flex: 1 1 0dp; min-height: 0dp">
+
+		<!-- ================= MAIN AREA ================= -->
+		<div style="display: flex; flex-direction: column; flex: 1 1 0dp; min-width: 0dp; padding: 10dp">
+
+			<!-- The live canvas (MachineViewport) sits on top of this box. -->
+			<div id="burn-canvas-host" style="flex: 1 1 0dp; min-height: 0dp; border-width: 1dp; border-color: ${border-dark}; border-radius: 6dp"></div>
+
+			<!-- EXECUTION STATUS -->
+			<div class="hz-group" style="display: flex; flex-direction: row; align-items: center; padding: 10dp 16dp; margin-top: 10dp; flex: 0 0 auto">
+				<div style="width: 12dp; height: 12dp; border-radius: 6dp; flex: 0 0 auto" data-style-background-color="status.dot"></div>
+				<div style="margin-left: 14dp; width: 330dp; flex: 0 0 auto">
+					<div class="hz-row"><span class="hz-t-eyebrow">Execution status</span><span class="hz-badge" data-attr-class="status.badge_cls" style="margin-left: 10dp">{{status.badge}}</span></div>
+					<div style="font-size: 20dp; font-weight: bold; color: ${white}; margin-top: 2dp">{{status.title}}</div>
+					<div class="hz-t-label" style="margin-top: 2dp">{{status.sub}}</div>
+				</div>
+				<div class="hz-fill" style="margin-left: 20dp">
+					<div class="hz-row hz-between">
+						<span class="hz-t-hint">Job progress</span>
+						<span class="hz-t-section">{{progress_text}}</span>
+					</div>
+					<div class="hz-progress" style="margin-top: 6dp">
+						<div class="hz-progress-bar" data-style-width="progress_width" data-style-background-color="status.bar"></div>
+					</div>
+					<div class="hz-row" style="margin-top: 6dp">
+						<div class="hz-fill"><div class="hz-t-hint">Elapsed</div><div class="hz-t-section" style="margin-top: 2dp">{{elapsed}}</div></div>
+						<div class="hz-fill"><div class="hz-t-hint">Remaining</div><div class="hz-t-section" style="margin-top: 2dp">{{remaining}}</div></div>
+						<div class="hz-fill"><div class="hz-t-hint">Estimated total</div><div class="hz-t-section" style="margin-top: 2dp">{{estimate}}</div></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ================= CONTROL COLUMN ================= -->
+		<div style="width: 300dp; flex: 0 0 auto; display: flex; flex-direction: column; background-color: ${bg-panel}; border-left-width: 1dp; border-left-color: ${border-dark}; overflow-y: auto">
+
+			<!-- START CONFIRMATION (pre-flight) -->
+			<div data-if="confirming" style="padding: 14dp 16dp; background-color: ${warn-bg}; border-bottom-width: 1dp; border-bottom-color: ${warn-border}">
+				<div class="hz-t-section">Start burning?</div>
+				<div class="hz-t-label" style="margin-top: 4dp; line-height: 17dp">The laser will fire. Wear eye protection and keep the lid closed.</div>
+				<div class="hz-kv" style="margin-top: 8dp"><span class="hz-kv-k" style="width: 110dp">Framed</span><span class="hz-kv-v" data-style-color="framed_color">{{framed_text}}</span></div>
+				<div class="hz-kv"><span class="hz-kv-k" style="width: 110dp">Job origin</span><span class="hz-kv-v">{{job_origin_text}}</span></div>
+				<div class="hz-row" style="margin-top: 10dp">
+					<button class="hz-btn ghost sm" style="margin-right: 8dp" data-event-click="cancel_start">Cancel</button>
+					<button class="hz-btn primary sm" data-event-click="confirm_start">Start now</button>
+				</div>
+			</div>
+
+			<!-- PREPARING (the job is being planned/compiled on a worker, and
+			     the laser has not fired: the only way out of this is Cancel) -->
+			<div data-if="preparing" style="padding: 14dp 16dp; background-color: ${info-bg}; border-bottom-width: 1dp; border-bottom-color: ${info-border}">
+				<div class="hz-t-section">{{preparing_title}}</div>
+				<div class="hz-t-label" style="margin-top: 4dp; line-height: 17dp">{{preparing_sub}}</div>
+				<button class="hz-btn ghost sm" style="margin-top: 10dp" data-event-click="cancel_preparation">Cancel</button>
+			</div>
+
+			<!-- JOB CONTROLS -->
+			<div style="padding: 12dp 14dp">
+				<div class="hz-t-eyebrow">Job controls</div>
+				<button class="hz-btn primary" style="width: 100%; height: 40dp; line-height: 24dp; margin-top: 8dp; font-size: 14dp" data-attrif-disabled="start_disabled" data-class-disabled="start_disabled" data-event-click="start_or_resume">{{start_label}}</button>
+				<div class="hz-row" style="margin-top: 8dp">
+					<button class="hz-btn hz-fill" style="height: 38dp; line-height: 22dp; margin-right: 8dp" data-attrif-disabled="pause_disabled" data-class-disabled="pause_disabled" data-event-click="pause">Pause</button>
+					<button class="hz-btn danger hz-fill" style="height: 38dp; line-height: 22dp" data-attrif-disabled="stop_disabled" data-class-disabled="stop_disabled" data-event-click="stop">Stop</button>
+				</div>
+				<div class="hz-help">{{controls_hint}}</div>
+			</div>
+			<div class="hz-sep"></div>
+
+			<!-- JOG -->
+			<div style="padding: 12dp 14dp">
+				<div class="hz-row hz-between"><span class="hz-t-eyebrow">Jog</span><span class="hz-t-hint">{{jog_pos}}</span></div>
+				<div style="display: flex; flex-direction: row; align-items: flex-start; margin-top: 10dp">
+					<div style="display: flex; flex-direction: row; flex-wrap: wrap; width: 165dp">
+						<button class="hz-btn" data-for="k : jog_keys" data-class-primary="k.primary" data-class-disabled="k.off" style="width: 48dp; height: 42dp; line-height: 40dp; padding: 0dp; margin: 0dp 5dp 5dp 0dp" data-attrif-disabled="k.off" data-event-click="jog_key(it_index)">{{k.label}}</button>
+					</div>
+					<div class="hz-fill" style="margin-left: 6dp">
+						<div class="hz-t-hint">Step</div>
+						<div style="display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 6dp">
+							<button class="hz-btn sm" data-for="j : jog_steps" data-class-on="j.on" style="width: 44dp; margin: 0dp 4dp 4dp 0dp; padding: 4dp 0dp" data-event-click="pick_jog_step(it_index)">{{j.label}}</button>
+						</div>
+					</div>
+				</div>
+				<div class="hz-help">{{jog_hint}}</div>
+			</div>
+			<div class="hz-sep"></div>
+
+			<!-- JOB UTILITIES -->
+			<div style="padding: 12dp 14dp">
+				<div class="hz-t-eyebrow">Job utilities</div>
+				<button class="hz-btn" data-for="a : utilities" data-class-disabled="a.off" style="width: 100%; margin-top: 8dp; text-align: left; display: flex; flex-direction: row; align-items: center; justify-content: space-between" data-attrif-disabled="a.off" data-event-click="run_utility(it_index)"><span>{{a.label}}</span><span class="hz-t-hint" style="font-weight: normal">{{a.hint}}</span></button>
+			</div>
+
+			<!-- VALIDATION ISSUES -->
+			<div data-if="has_issues" style="padding: 12dp 14dp">
+				<div class="hz-t-eyebrow">Validation</div>
+				<div class="hz-help" data-for="i : issues" data-style-color="i.color" style="margin-top: 6dp">{{i.text}}</div>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</rml>

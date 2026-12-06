@@ -1,0 +1,35 @@
+<!--
+	Shared material and thickness selection panel, ported from
+	PanelMaterial.dc.html. Independent of MaterialDialog so any RmlUi screen
+	(including future project/calibration wizards) can <include> this partial
+	and bind presetui::PanelMaterial directly.
+-->
+<div>
+	<div class="hz-t-section">Material</div>
+	<div style="display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 10dp; max-height: 244dp; overflow-y: auto">
+		<button class="hz-card-select" data-for="m : mat_panel.materials" data-class-selected="m.selected"
+			data-event-click="mat_panel_pick_material(it_index)"
+			style="width: 148dp; margin: 0dp 10dp 10dp 0dp; padding: 10dp; flex-direction: column; align-items: flex-start">
+			<div style="width: 100%; height: 52dp; border-radius: 4dp; border-width: 1dp; border-color: ${border-dark}; display: flex; flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 6dp 8dp"
+				data-style-background-color="m.swatch">
+				<span style="font-size: 11dp; font-weight: bold" data-style-color="m.swatch_text">{{m.code}}</span>
+				<span class="hz-badge" style="padding: 1dp 7dp" data-if="m.current">Current</span>
+			</div>
+			<div class="hz-card-title" style="margin-top: 8dp">{{m.name}}</div>
+			<div class="hz-card-sub">{{m.sub}}</div>
+		</button>
+	</div>
+
+	<div class="hz-t-section" style="margin-top: 8dp">Thickness</div>
+	<div class="hz-t-label" style="margin-top: 8dp" data-if="mat_panel.no_material">Pick a material to see the thicknesses with recipes for {{mat_panel.machine_name}}.</div>
+	<div data-if="mat_panel.has_material">
+		<div class="hz-row" style="margin-top: 10dp; flex-wrap: wrap">
+			<button class="hz-btn" data-for="t : mat_panel.thicknesses" data-class-primary="t.selected"
+				style="margin: 0dp 8dp 8dp 0dp; width: 76dp" data-event-click="mat_panel_pick_thickness(it_index)">{{t.label}}</button>
+		</div>
+		<div class="hz-notice info" style="margin-top: 6dp" data-if="mat_panel.has_thickness">
+			<span class="hz-notice-dot"></span>
+			<span><span class="hz-notice-title">{{mat_panel.recipe_title}}</span> {{mat_panel.recipe_text}}</span>
+		</div>
+	</div>
+</div>

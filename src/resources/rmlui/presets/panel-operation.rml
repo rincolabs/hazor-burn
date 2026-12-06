@@ -1,0 +1,149 @@
+<!--
+	Operation preset: the FULL set of OperationParams, which is wider than
+	what the operation card edits. The card keeps the handful of shortcuts an
+	operator reaches for mid-job (power, speed, passes, air); everything that
+	is set once per material and then left alone lives here.
+
+	The rule the file still obeys is the one it started with: no field the
+	application cannot honour. Every control below is read by a stage --
+	ContourGen for the Line group, FillGen for the hatch, RasterScan and
+	GrblCompiler for the raster one -- and the groups are gated on the mode
+	that actually reads them, so a parameter is never offered where it would
+	do nothing.
+
+	materialId is optional, and only ever a material on THIS machine.
+-->
+<div class="hz-field"><label class="hz-label" for="pm-op-name">Name</label><div class="hz-control"><input id="pm-op-name" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="op.name"/></div></div>
+
+<div class="hz-field" style="margin-top: 8dp"><span class="hz-label">Process</span>
+	<div class="hz-control hz-row" style="flex-wrap: wrap">
+		<button class="hz-btn sm" data-for="t : op_process_options" data-class-on="t.selected" style="margin: 0dp 6dp 6dp 0dp; width: 84dp" data-attrif-disabled="read_only" data-event-click="op_pick_process(it_index)">{{t.label}}</button>
+	</div>
+</div>
+
+<!--
+	Only Engrave has more than one strategy, so the row is absent for Cut and
+	Score rather than showing a choice of one. "Any" is the first entry and
+	the default: a recipe that speaks to the process and leaves the strategy
+	to whoever builds the operation (OperationPreset::mode).
+-->
+<div class="hz-field" data-if="op_show_mode"><span class="hz-label">Mode</span>
+	<div class="hz-control">
+		<div class="hz-row" style="flex-wrap: wrap">
+			<button class="hz-btn sm" data-for="m : op_mode_options" data-class-on="m.selected" style="margin: 0dp 6dp 6dp 0dp; width: 96dp" data-attrif-disabled="read_only" data-event-click="op_pick_mode(it_index)">{{m.label}}</button>
+		</div>
+		<div class="hz-help" style="margin-top: 2dp">Any opens as Fill by default; pick a specific mode to configure Line, Fill Offset or Image Raster parameters.</div>
+	</div>
+</div>
+
+<div class="hz-field"><span class="hz-label">Material</span>
+	<div class="hz-control hz-combo">
+		<div class="hz-combo-backdrop" data-if="op_material_open" data-event-click="close_combos"></div>
+		<button class="hz-combo-field" data-attrif-disabled="read_only" data-event-click="op_toggle_material">
+			<span>{{op_material_label}}</span><span class="hz-select-arrow"></span>
+		</button>
+		<div class="hz-combo-menu" data-if="op_material_open">
+			<div class="hz-combo-option" data-for="m : op_material_options" data-class-selected="m.selected" data-event-click="op_pick_material(it_index)">{{m.label}}</div>
+		</div>
+	</div>
+</div>
+
+<div style="display: flex; flex-direction: row; margin-top: 10dp">
+	<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-speed">Speed</label><div class="hz-control hz-num"><input id="pm-op-speed" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.speed"/><span class="hz-unit">mm/s</span></div></div></div>
+	<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-pow">Max power</label><div class="hz-control hz-num"><input id="pm-op-pow" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.power"/><span class="hz-unit">%</span></div></div></div>
+	<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-op-passes">Passes</label><div class="hz-control"><input id="pm-op-passes" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.passes"/></div></div></div>
+</div>
+
+<div style="display: flex; flex-direction: row; margin-top: 10dp; align-items: flex-end">
+	<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><span class="hz-label">Power mode</span>
+		<div class="hz-control hz-row">
+			<button class="hz-btn sm" data-for="pm : op_power_mode_options" data-class-on="pm.selected" style="margin-right: 6dp" data-attrif-disabled="read_only" data-event-click="op_pick_power_mode(it_index)">{{pm.label}}</button>
+		</div>
+	</div></div>
+	<label class="hz-toggle" style="flex: 0 0 auto"><input type="checkbox" data-attrif-disabled="read_only" data-checked="op.air"/><span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span><span class="hz-toggle-label">Air assist</span></label>
+</div>
+
+<div data-for="e : op_errors" class="hz-error-text">{{e}}</div>
+
+<!--
+	Line: the contour treatments. Absent for every other mode because
+	ToolpathBuilder only runs kerf and ContourGen on the Line branch -- an
+	inset fill contour or raster has no kerf offset, no seam to overcut and
+	no start/end pause.
+-->
+<div class="hz-group" style="margin-top: 14dp" data-if="op_show_line">
+	<div class="hz-group-head"><div class="hz-group-title">Line</div></div>
+	<div class="hz-group-body">
+		<div style="display: flex; flex-direction: row">
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-kerf">Kerf</label><div class="hz-control hz-num"><input id="pm-op-kerf" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.kerf"/><span class="hz-unit">mm</span></div></div></div>
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-kerfdir">Kerf direction</label><div class="hz-control hz-select"><select id="pm-op-kerfdir" data-attrif-disabled="read_only" data-value="op.kerf_dir">
+				<option value="auto">Automatic (by contour role)</option>
+				<option value="outward">Force outward</option>
+				<option value="inward">Force inward</option>
+			</select><span class="hz-select-arrow"></span></div></div></div>
+			<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-op-cutdir">Cut direction</label><div class="hz-control hz-select"><select id="pm-op-cutdir" data-attrif-disabled="read_only" data-value="op.cut_dir">
+				<option value="auto">As drawn</option>
+				<option value="cw">Clockwise</option>
+				<option value="ccw">Counter-clockwise</option>
+			</select><span class="hz-select-arrow"></span></div></div></div>
+		</div>
+		<div style="display: flex; flex-direction: row; margin-top: 10dp">
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-overcut">Overcut</label><div class="hz-control hz-num"><input id="pm-op-overcut" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.overcut"/><span class="hz-unit">mm</span></div></div></div>
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-startpause">Start pause</label><div class="hz-control hz-num"><input id="pm-op-startpause" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.start_pause"/><span class="hz-unit">ms</span></div></div></div>
+			<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-op-endpause">End pause</label><div class="hz-control hz-num"><input id="pm-op-endpause" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.end_pause"/><span class="hz-unit">ms</span></div></div></div>
+		</div>
+		<div style="display: flex; flex-direction: row; margin-top: 10dp; align-items: flex-end">
+			<label class="hz-toggle hz-fill" style="margin-right: 14dp"><input type="checkbox" data-attrif-disabled="read_only" data-checked="op.perf"/><span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span><span class="hz-toggle-label">Perforate</span></label>
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-perfcut">Cut length</label><div class="hz-control hz-num"><input id="pm-op-perfcut" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.perf_cut"/><span class="hz-unit">mm</span></div></div></div>
+			<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-op-perfskip">Skip length</label><div class="hz-control hz-num"><input id="pm-op-perfskip" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.perf_skip"/><span class="hz-unit">mm</span></div></div></div>
+		</div>
+		<div class="hz-help">Both perforation lengths must be above zero for the pattern to advance; leave either at zero for a solid line.</div>
+	</div>
+</div>
+
+<!--
+	Fill: the hatch. Interval is shared with Fill Offset (both space their
+	passes by it); angle and cross-hatch are the scanline's own and so are
+	gated one level tighter.
+-->
+<div class="hz-group" style="margin-top: 14dp" data-if="op_show_fill">
+	<div class="hz-group-head"><div class="hz-group-title">Fill</div></div>
+	<div class="hz-group-body">
+		<div class="hz-field stacked"><label class="hz-label" for="pm-op-fillint">Fill interval</label><div class="hz-control hz-num"><input id="pm-op-fillint" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.interval"/><span class="hz-unit">mm</span></div></div>
+		<div style="display: flex; flex-direction: row; margin-top: 10dp; align-items: flex-end" data-if="op_show_hatch">
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-scanangle">Scan angle</label><div class="hz-control hz-num"><input id="pm-op-scanangle" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.scan_angle"/><span class="hz-unit">deg</span></div></div></div>
+			<label class="hz-toggle hz-fill"><input type="checkbox" data-attrif-disabled="read_only" data-checked="op.cross_hatch"/><span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span><span class="hz-toggle-label">Cross-hatch</span></label>
+		</div>
+	</div>
+</div>
+
+<div class="hz-group" style="margin-top: 14dp" data-if="op_show_raster">
+	<div class="hz-group-head"><div class="hz-group-title">Raster</div></div>
+	<div class="hz-group-body">
+		<div style="display: flex; flex-direction: row">
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="pm-op-int">Fill interval</label><div class="hz-control hz-num"><input id="pm-op-int" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.interval"/><span class="hz-unit">mm</span></div></div></div>
+			<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="pm-op-overscan">Overscan</label><div class="hz-control hz-num"><input id="pm-op-overscan" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.overscan"/><span class="hz-unit">mm</span></div></div></div>
+		</div>
+		<div class="hz-field stacked" style="margin-top: 10dp"><label class="hz-label" for="pm-op-scan">Scan</label><div class="hz-control hz-select"><select id="pm-op-scan" data-attrif-disabled="read_only" data-value="op.scan">
+			<option value="0">Horizontal, bidirectional</option>
+			<option value="1">Horizontal, one way</option>
+			<option value="2">Vertical, bidirectional</option>
+			<option value="3">Vertical, one way</option>
+		</select><span class="hz-select-arrow"></span></div></div>
+		<div class="hz-field stacked" style="margin-top: 10dp"><label class="hz-label" for="pm-op-minpow">Min power</label><div class="hz-control hz-num"><input id="pm-op-minpow" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="op.min_power"/><span class="hz-unit">%</span></div></div>
+		<div class="hz-help">Min power is the power a Grayscale or Halftone image burns its faintest pixel at; Max power is its darkest. A dithered (black-and-white) image burns every dot at Max power whatever this says. How an image is dithered is the image's own setting, in Prepare Image for Engraving.</div>
+	</div>
+</div>
+
+<div class="hz-group" style="margin-top: 16dp" data-if="!select_mode">
+	<div class="hz-group-head"><div class="hz-group-title">Used by</div></div>
+	<div class="hz-group-body" style="padding: 8dp 14dp">
+		<div class="hz-kv" data-for="u : op_used_by"><span class="hz-kv-k">Flow</span><span class="hz-kv-v">{{u}}</span></div>
+		<div class="hz-t-label" data-if="op_not_used">Not used by any flow.</div>
+		<div class="hz-help">Saved jobs keep a snapshot of these values. Editing here does not change existing jobs.</div>
+	</div>
+</div>
+
+<div class="hz-field" style="margin-top: 16dp"><label class="hz-label" for="pm-op-desc">Description</label><div class="hz-control"><input id="pm-op-desc" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="op.description"/></div></div>
+<div class="hz-field"><label class="hz-label" for="pm-op-notes">Notes</label><div class="hz-control"><input id="pm-op-notes" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="op.notes"/></div></div>
+<div class="hz-field"><label class="hz-label" for="pm-op-tags">Tags</label><div class="hz-control"><input id="pm-op-tags" class="hz-input" type="text" placeholder="comma separated" data-attrif-disabled="read_only" data-value="op.tags"/></div></div>

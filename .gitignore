@@ -1,0 +1,77 @@
+# Build directory
+/build/
+/.flatpak-builder/
+/build-qt68/
+/cmake-build-*/
+/dist/
+/artifacts/
+
+# IDE / editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Compiled objects
+*.o
+*.obj
+*.exe
+*.out
+*.app
+
+# CMake generated
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+
+# Qt
+moc_*
+qrc_*
+
+# Qt Creator
+*.autosave
+*.qmlproject.user
+
+# OS
+.DS_Store
+Thumbs.db
+.opencode/
+.codex/
+.agents/
+Testing/Temporary/
+tmp/
+# Vendored third-party deps: track the skeleton folders (via .gitkeep), ignore
+# all downloaded contents.
+#
+# No "!/3rdparty/**/" re-include here: it un-ignores every directory in the
+# tree, so git descends into the dependency build trees and reports each one as
+# untracked. The .gitkeep files are already tracked, and .gitignore does not
+# apply to tracked files, so they survive without it. Adding a new skeleton
+# folder needs "git add -f 3rdparty/<dir>/.gitkeep" once.
+/3rdparty/**
+!/3rdparty/**/.gitkeep
+
+# aqtinstall writes its log into the working directory during --prepare.
+/aqtinstall.log
+
+# Shape SVGs are generated at build time (Material Design Icons): track the
+# folder (empty), ignore its contents.
+/src/resources/shapes/*
+!/src/resources/shapes/.gitkeep
+
+# Claude Code local state. The lock is a runtime artefact (session id + pid) and
+# settings.local.json is per-developer; a shared .claude/settings.json stays
+# trackable.
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
+
+# Local feature-tracking state carried over from Hazor Studio: every path it
+# references lives under tmp/, which is ignored.
+/.feat-todo.json
+
+# Python
+__pycache__/
+*.py[cod]

@@ -1,0 +1,115 @@
+<!--
+	Full Operation Settings dialog for a live Operation in the document.
+	Exposes the complete mode-gated OperationParams set (mirroring
+	presets/panel-operation.rml) so every preset parameter remains visible
+	and editable after instantiation onto an OperationCard.
+-->
+<rml>
+<head>
+	<title>Operation Settings</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<div class="hz-root hz-dialog" data-model="operation_settings" style="width: 100%; height: 100%">
+
+	<div class="hz-header">
+		<div class="hz-header-text">
+			<div class="hz-t-title">{{title}}</div>
+			<div class="hz-t-hint">{{subtitle}}</div>
+		</div>
+	</div>
+
+	<div class="hz-body" style="padding: 18dp 22dp">
+
+		<div class="hz-field" data-if="show_mode"><span class="hz-label">Mode</span>
+			<div class="hz-control hz-row" style="flex-wrap: wrap">
+				<button class="hz-btn sm" data-for="m : mode_options" data-class-on="m.selected" style="margin: 0dp 6dp 6dp 0dp; width: 96dp" data-event-click="pick_mode(it_index)">{{m.label}}</button>
+			</div>
+		</div>
+
+		<div style="display: flex; flex-direction: row; margin-top: 8dp">
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-speed">Speed</label><div class="hz-control hz-num"><input id="os-speed" class="hz-input num" type="text" data-value="op.speed"/><span class="hz-unit">mm/s</span></div></div></div>
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-pow">Max power</label><div class="hz-control hz-num"><input id="os-pow" class="hz-input num" type="text" data-value="op.power"/><span class="hz-unit">%</span></div></div></div>
+			<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="os-passes">Passes</label><div class="hz-control"><input id="os-passes" class="hz-input num" type="text" data-value="op.passes"/></div></div></div>
+		</div>
+
+		<div style="display: flex; flex-direction: row; margin-top: 10dp; align-items: flex-end">
+			<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><span class="hz-label">Power mode</span>
+				<div class="hz-control hz-row">
+					<button class="hz-btn sm" data-for="pm : power_mode_options" data-class-on="pm.selected" style="margin-right: 6dp" data-event-click="pick_power_mode(it_index)">{{pm.label}}</button>
+				</div>
+			</div></div>
+			<label class="hz-toggle" style="flex: 0 0 auto"><input type="checkbox" data-checked="op.air"/><span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span><span class="hz-toggle-label">Air assist</span></label>
+		</div>
+
+		<div data-for="e : errors" class="hz-error-text">{{e}}</div>
+
+		<div class="hz-group" style="margin-top: 14dp" data-if="show_line">
+			<div class="hz-group-head"><div class="hz-group-title">Line</div></div>
+			<div class="hz-group-body">
+				<div style="display: flex; flex-direction: row">
+					<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-kerf">Kerf</label><div class="hz-control hz-num"><input id="os-kerf" class="hz-input num" type="text" data-value="op.kerf"/><span class="hz-unit">mm</span></div></div></div>
+					<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-kerfdir">Kerf direction</label><div class="hz-control hz-select"><select id="os-kerfdir" data-value="op.kerf_dir">
+						<option value="auto">Automatic (by contour role)</option>
+						<option value="outward">Force outward</option>
+						<option value="inward">Force inward</option>
+					</select><span class="hz-select-arrow"></span></div></div></div>
+					<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="os-cutdir">Cut direction</label><div class="hz-control hz-select"><select id="os-cutdir" data-value="op.cut_dir">
+						<option value="auto">As drawn</option>
+						<option value="cw">Clockwise</option>
+						<option value="ccw">Counter-clockwise</option>
+					</select><span class="hz-select-arrow"></span></div></div></div>
+				</div>
+				<div style="display: flex; flex-direction: row; margin-top: 10dp">
+					<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-overcut">Overcut</label><div class="hz-control hz-num"><input id="os-overcut" class="hz-input num" type="text" data-value="op.overcut"/><span class="hz-unit">mm</span></div></div></div>
+					<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-startpause">Start pause</label><div class="hz-control hz-num"><input id="os-startpause" class="hz-input num" type="text" data-value="op.start_pause"/><span class="hz-unit">ms</span></div></div></div>
+					<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="os-endpause">End pause</label><div class="hz-control hz-num"><input id="os-endpause" class="hz-input num" type="text" data-value="op.end_pause"/><span class="hz-unit">ms</span></div></div></div>
+				</div>
+				<div style="display: flex; flex-direction: row; margin-top: 10dp; align-items: flex-end">
+					<label class="hz-toggle hz-fill" style="margin-right: 14dp"><input type="checkbox" data-checked="op.perf"/><span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span><span class="hz-toggle-label">Perforate</span></label>
+					<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-perfcut">Cut length</label><div class="hz-control hz-num"><input id="os-perfcut" class="hz-input num" type="text" data-value="op.perf_cut"/><span class="hz-unit">mm</span></div></div></div>
+					<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="os-perfskip">Skip length</label><div class="hz-control hz-num"><input id="os-perfskip" class="hz-input num" type="text" data-value="op.perf_skip"/><span class="hz-unit">mm</span></div></div></div>
+				</div>
+				<div class="hz-help">Both perforation lengths must be above zero for the pattern to advance; leave either at zero for a solid line.</div>
+			</div>
+		</div>
+
+		<div class="hz-group" style="margin-top: 14dp" data-if="show_fill">
+			<div class="hz-group-head"><div class="hz-group-title">Fill</div></div>
+			<div class="hz-group-body">
+				<div class="hz-field stacked"><label class="hz-label" for="os-fillint">Fill interval</label><div class="hz-control hz-num"><input id="os-fillint" class="hz-input num" type="text" data-value="op.interval"/><span class="hz-unit">mm</span></div></div>
+				<div style="display: flex; flex-direction: row; margin-top: 10dp; align-items: flex-end" data-if="show_hatch">
+					<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-scanangle">Scan angle</label><div class="hz-control hz-num"><input id="os-scanangle" class="hz-input num" type="text" data-value="op.scan_angle"/><span class="hz-unit">deg</span></div></div></div>
+					<label class="hz-toggle hz-fill"><input type="checkbox" data-checked="op.cross_hatch"/><span class="hz-toggle-track"><span class="hz-toggle-knob"></span></span><span class="hz-toggle-label">Cross-hatch</span></label>
+				</div>
+			</div>
+		</div>
+
+		<div class="hz-group" style="margin-top: 14dp" data-if="show_raster">
+			<div class="hz-group-head"><div class="hz-group-title">Raster</div></div>
+			<div class="hz-group-body">
+				<div style="display: flex; flex-direction: row">
+					<div class="hz-fill" style="margin-right: 14dp"><div class="hz-field stacked"><label class="hz-label" for="os-int">Fill interval</label><div class="hz-control hz-num"><input id="os-int" class="hz-input num" type="text" data-value="op.interval"/><span class="hz-unit">mm</span></div></div></div>
+					<div class="hz-fill"><div class="hz-field stacked"><label class="hz-label" for="os-overscan">Overscan</label><div class="hz-control hz-num"><input id="os-overscan" class="hz-input num" type="text" data-value="op.overscan"/><span class="hz-unit">mm</span></div></div></div>
+				</div>
+				<div class="hz-field stacked" style="margin-top: 10dp"><label class="hz-label" for="os-scan">Scan</label><div class="hz-control hz-select"><select id="os-scan" data-value="op.scan">
+					<option value="0">Horizontal, bidirectional</option>
+					<option value="1">Horizontal, one way</option>
+					<option value="2">Vertical, bidirectional</option>
+					<option value="3">Vertical, one way</option>
+				</select><span class="hz-select-arrow"></span></div></div>
+				<div class="hz-field stacked" style="margin-top: 10dp"><label class="hz-label" for="os-minpow">Min power</label><div class="hz-control hz-num"><input id="os-minpow" class="hz-input num" type="text" data-value="op.min_power"/><span class="hz-unit">%</span></div></div>
+				<div class="hz-help">Min power is the power a Grayscale or Halftone image burns its faintest pixel at; Max power is its darkest. A dithered (black-and-white) image burns every dot at Max power whatever this says.</div>
+			</div>
+		</div>
+
+	</div>
+
+	<div class="hz-footer">
+		<button class="hz-btn ghost" data-event-click="cancel">Cancel</button>
+		<div class="hz-fill"></div>
+		<button class="hz-btn primary" data-attrif-disabled="apply_disabled" data-event-click="apply">Apply</button>
+	</div>
+</div>
+</body>
+</rml>

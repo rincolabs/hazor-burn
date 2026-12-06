@@ -1,0 +1,66 @@
+grblHAL core: clear nvsbuffer.addr in nvs_buffer_free()
+
+WHY THIS PATCH EXISTS
+
+The firmware is embedded in Hazor Burn and therefore booted MORE THAN ONCE per
+process: the Hazor Virtual Machine boots it on connect and shuts it down on
+disconnect, and the Preview boots it again to pre-calculate a job. Upstream has
+no such configuration -- the stock Simulator's main() exits the process -- so
+nothing upstream ever calls grbl_enter() a second time, and this defect has
+never bitten anyone there.
+
+nvs_buffer_free() frees the NVS RAM buffer but leaves nvsbuffer.addr pointing
+at the freed block:
+
+    FLASHMEM void nvs_buffer_free (void)
+    {
+        if(nvsbuffer.addr) {
+            nvs_buffer_sync_physical();
+            free(nvsbuffer.addr);
+        }          // <-- nvsbuffer.addr still non-NULL
+    }
+
+while nvs_buffer_alloc() allocates only when it is NULL:
+
+    FLASHMEM bool nvs_buffer_alloc (void)
+    {
+        if(nvsbuffer.addr == NULL) {
+            ...
+            nvsbuffer.addr = malloc(nvsbuffer.size)
+            ...
+        }
+        return nvsbuffer.addr != NULL;
+    }
+
+So the second grbl_enter() in a process allocates nothing, reports success, and
+then nvs_buffer_init() reads and writes the settings through the dangling
+pointer. Observed as heap corruption and a jump through a null function pointer
+inside protocol_main_loop(), a few hundred microseconds into the second boot:
+
+    Thread 2 received signal SIGSEGV
+    #0  0x0000000000000000 in ?? ()
+    #1  in protocol_main_loop ()
+    #2  in grbl_enter ()
+    *** stack smashing detected ***
+
+NOT the same bug as "Simulator: fix for double free bug" (core changelog build
+20251023, grblHAL/Simulator issue #17), which is already included in the pinned
+commit. Verified still present on grblHAL/core master, so bumping the pin in
+scripts/build/versions.sh does not remove the need for this patch -- when it
+eventually does, fetch-grblhal.sh will fail to apply it and say so.
+
+Worth reporting upstream: the fix is correct regardless of embedding, since a
+freed pointer that still looks valid is a trap for any caller.
+
+diff --git a/nvs_buffer.c b/nvs_buffer.c
+index bda1c37..2a8b7b0 100644
+--- a/nvs_buffer.c
++++ b/nvs_buffer.c
+@@ -243,6 +243,7 @@ FLASHMEM void nvs_buffer_free (void)
+     if(nvsbuffer.addr) {
+         nvs_buffer_sync_physical();
+         free(nvsbuffer.addr);
++        nvsbuffer.addr = NULL;
+     }
+ }
+ //

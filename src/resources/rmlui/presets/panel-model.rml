@@ -1,0 +1,10 @@
+<!--
+	Machine model: the catalog entry a registered machine's profile points
+	at (MachineProfile::modelId) -- "Two Trees TS2-10", not the machine
+	itself. Built-ins come from the LaserGRBL import; see
+	BuiltinPresetCatalog.cpp.
+-->
+<div class="hz-field"><label class="hz-label" for="pm-mdl-name">Name</label><div class="hz-control"><input id="pm-mdl-name" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="mdl.name"/></div></div>
+<div class="hz-field"><label class="hz-label" for="pm-mdl-mfr">Manufacturer</label><div class="hz-control"><input id="pm-mdl-mfr" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="mdl.manufacturer"/></div></div>
+<div class="hz-field"><label class="hz-label" for="pm-mdl-watts">Optical power</label><div class="hz-control hz-num" style="width: 160dp; flex: 0 0 auto"><input id="pm-mdl-watts" class="hz-input num" type="text" data-attrif-disabled="read_only" data-value="mdl.optical_watts"/><span class="hz-unit">W</span></div></div>
+<div class="hz-field" style="margin-top: 16dp"><label class="hz-label" for="pm-mdl-notes">Notes</label><div class="hz-control"><input id="pm-mdl-notes" class="hz-input" type="text" data-attrif-disabled="read_only" data-value="mdl.notes"/></div></div>
