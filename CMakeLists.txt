@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(HazorBurn VERSION 0.0.2 LANGUAGES C CXX)
+project(HazorBurn VERSION 0.0.1 LANGUAGES C CXX)
 
 # Pre-release label for the version above: "beta", "rc1", … or empty for a
 # final release. project(... VERSION ...) accepts digits only, so the label
