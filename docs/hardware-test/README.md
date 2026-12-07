@@ -4,7 +4,7 @@ A self-contained hardware validation suite for testing **Hazor Burn** on real GR
 
 ## Quick Start
 
-1. Open [`hazor-burn-hardware-test.hburn`](./hazor-burn-hardware-test.hburn) (`140 × 150 mm`) in Hazor Burn.
+1. In Hazor Burn, open **Help → Open Hardware Test Project** (loads the bundled `140 × 150 mm` test card).
 2. Connect your machine and finish **Part 1 (Dry Checks — Laser Off)** below.
 3. Adjust speed and power in the **Operations** panel for your laser and sacrificial material (cardboard, cardstock, or thin MDF/plywood).
 4. Enable **Settings → Optimization → Remove Overlapping Lines** (optional, validates operation 6 in the same run).
@@ -12,9 +12,9 @@ A self-contained hardware validation suite for testing **Hazor Burn** on real GR
 
 ### Files
 
-| File | Size | Purpose |
+| Item | Size | Purpose |
 |---|---|---|
-| [`hazor-burn-hardware-test.hburn`](./hazor-burn-hardware-test.hburn) | `140 × 150 mm` | Ready-to-run all-in-one project (vectors + live rotation/skew + dither & grayscale rasters + 8 pre-configured operations). |
+| **Help → Open Hardware Test Project** | `140 × 150 mm` | Built-in all-in-one project bundled in the app (vectors + live rotation/skew + dither & grayscale rasters + 8 pre-configured operations). |
 | [`hazor-burn-hardware-test.svg`](./hazor-burn-hardware-test.svg) | `140 × 100 mm` | Raw vector-only SVG (6 layers, no `<text>`) for testing direct SVG true-scale import. |
 
 > **Safety first:** wear goggles rated for your laser's wavelength, keep E-Stop / power cutoff within reach, and verify speed/power before burning — the saved parameters (`PowerMode::Default`) are generic starting points only.
@@ -87,7 +87,7 @@ Engravings run first, scores second, and cuts last so no part drops out before e
 
 ## Part 2 — Single-Burn Hardware Test Card
 
-Run [`hazor-burn-hardware-test.hburn`](./hazor-burn-hardware-test.hburn) (and interact with the UI — zoom/pan, **Live Monitor**, **Console** — while the rasters stream to stress-test the device thread):
+Run the test project via **Help → Open Hardware Test Project** (and interact with the UI — zoom/pan, **Live Monitor**, **Console** — while the rasters stream to stress-test the device thread):
 
 ### Scale, Orientation & Transforms
 - [ ] **`50 × 50 mm` square & `40 mm` ruler:** measure with calipers/ruler — outer `50.0 × 50.0 mm`, ticks every `10.0 mm`.
