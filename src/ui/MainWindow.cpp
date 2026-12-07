@@ -1040,6 +1040,11 @@ MainWindow::MainWindow(QWidget* parent)
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/rincolabs/hazor-burn")));
     });
     helpMenu->addSeparator();
+    auto* hardwareTestAction = helpMenu->addAction(tr("Open &Hardware Test Project"));
+    connect(hardwareTestAction, &QAction::triggered, this, [this]() {
+        openBundledProjectAsNewTab(QStringLiteral(":/hardware-test/hazor-burn-hardware-test.hburn"));
+    });
+    helpMenu->addSeparator();
     auto* safetyNoticeAction = helpMenu->addAction(tr("Safety &Notice..."));
     connect(safetyNoticeAction, &QAction::triggered, this, &MainWindow::onSafetyDisclaimerDialog);
     auto* aboutAction = helpMenu->addAction(tr("About %1").arg(QApplication::applicationName()));
@@ -5907,7 +5912,31 @@ bool MainWindow::loadProjectAsNewTab(const QString& path)
         return true;
     }
 
-    const QString tabName = QFileInfo(path).fileName();
+    return adoptContainerAsNewTab(container, QFileInfo(path).fileName(), path);
+}
+
+bool MainWindow::openBundledProjectAsNewTab(const QString& resourcePath)
+{
+    // Load directly via ProjectFileService rather than ContainerRegistry:
+    // bundled projects live in read-only Qt resources (":/..."), so they must
+    // not be registered as writable files on disk or added to Recent Files.
+    // Clearing the container path ensures Save prompts via Save As.
+    const ContainerLoadResult loaded = ProjectFileService::loadContainer(resourcePath);
+    if (!loaded.ok || !loaded.container || !loaded.container->rootDocument()) {
+        AppMessageDialog::warning(this, tr("Open Project"),
+            loaded.error.isEmpty() ? tr("Invalid project file.") : loaded.error);
+        return false;
+    }
+
+    loaded.container->setPath(QString());
+    return adoptContainerAsNewTab(loaded.container, QFileInfo(resourcePath).fileName(), QString());
+}
+
+bool MainWindow::adoptContainerAsNewTab(
+    const std::shared_ptr<DocumentContainer>& container,
+    const QString& tabName,
+    const QString& path)
+{
     // The loaded document is adopted as-is — no clone of the layer tree. The
     // previous code cloned it because loadProject() handed back loose roots the
     // tab had to copy into its own Document; documentFromJson() now builds the
@@ -5924,11 +5953,13 @@ bool MainWindow::loadProjectAsNewTab(const QString& path)
     // document size, which corrupted correctly-saved layer-space masks (the
     // renderer still sampled them at layer size, so the mask shrank on reload).
 
-    tab.currentProjectPath = path;
-    tab.sourcePath = QFileInfo(path).absoluteFilePath();
+    if (!path.isEmpty()) {
+        tab.currentProjectPath = path;
+        tab.sourcePath = QFileInfo(path).absoluteFilePath();
+        RecentFilesManager::instance()->addFile(path);
+    }
     tab.name = tabName;
     tab.isDirty = false;
-    RecentFilesManager::instance()->addFile(path);
     m_activeTabIndex = documentIndexForTabWidget(m_tabWidget->currentIndex());
     m_doc = tab.document.get();
     m_ctrl = tab.controller.get();
@@ -5941,7 +5972,7 @@ bool MainWindow::loadProjectAsNewTab(const QString& path)
     updateLayerMenuState();
     updateStatusFromDocument();
     updateDirtyUi();
-    if (m_homeWorkspace)
+    if (!path.isEmpty() && m_homeWorkspace)
         m_homeWorkspace->storeDocumentThumbnail(path, tab.document.get());
     // Validates every Smart Object reference in the file (so a Linked target
     // that moved gets its broken badge) and re-renders only the genuinely stale

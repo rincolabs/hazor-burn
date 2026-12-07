@@ -461,6 +461,13 @@ private:
     bool ensureTabCanBeDiscardedOrSaved(int index);
     bool saveProjectForTab(int index, bool saveAs);
     bool loadProjectAsNewTab(const QString& path);
+    // Opens an embedded .hburn resource as a fresh untitled-on-disk project
+    // tab (not registered in ContainerRegistry or RecentFilesManager, so Save
+    // prompts via Save As).
+    bool openBundledProjectAsNewTab(const QString& resourcePath);
+    bool adoptContainerAsNewTab(const std::shared_ptr<DocumentContainer>& container,
+                                const QString& tabName,
+                                const QString& path);
     void showProgress(const QString& title, const QString& message, bool cancelable);
     void beginProgressDelayed(const QString& title, const QString& message, bool cancelable);
     void setProgress(int value);

@@ -378,5 +378,6 @@
         <file>rmlui/material/panel-material.rml</file>
         <file>rmlui/material/material-dialog.rml</file>
         <file>rmlui/operation/settings-dialog.rml</file>
+        <file alias="hardware-test/hazor-burn-hardware-test.hburn">../../docs/hardware-test/hazor-burn-hardware-test.hburn</file>
     </qresource>
 </RCC>
