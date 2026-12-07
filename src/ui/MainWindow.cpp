@@ -32,7 +32,9 @@
 #include "ui/QuickOperationsPanel.hpp"
 #include "ui/MachinePanel.hpp"
 #include "ui/MachineBottomPanel.hpp"
+#include "ui/machine/rml/MachineCalibrationScreen.hpp"
 #include "ui/machine/rml/ManageMachinesScreen.hpp"
+#include "ui/SafetyDisclaimerScreen.hpp"
 #include "presets/PresetStore.hpp"
 #include "presets/RuntimePresetService.hpp"
 #include "ui/presets/PresetManagerScreen.hpp"
@@ -46,6 +48,7 @@
 #include "ui/machine/BurnWorkspaceDialog.hpp"
 #include "machine/profile/VirtualMachine.hpp"
 #include "ui/JobProgressPanel.hpp"
+#include "machine/calibration/CalibrationHelpers.hpp"
 #include "machine/execution/MachineController.hpp"
 #include "machine/profile/MachineStore.hpp"
 #include "machine/transport/DeviceDiscovery.hpp"
@@ -542,6 +545,9 @@ MainWindow::MainWindow(QWidget* parent)
     auto* manageMachinesAction = editMenu->addAction(tr("&Manage Machines..."));
     connect(manageMachinesAction, &QAction::triggered, this, &MainWindow::openManageMachinesDialog);
 
+    auto* calibrateMachineAction = editMenu->addAction(tr("Ca&librate Machine..."));
+    connect(calibrateMachineAction, &QAction::triggered, this, &MainWindow::openMachineCalibrationDialog);
+
     editMenu->addSeparator();
 
     auto* settingsAction = editMenu->addAction(tr("&Settings..."));
@@ -1034,6 +1040,8 @@ MainWindow::MainWindow(QWidget* parent)
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/rincolabs/hazor-burn")));
     });
     helpMenu->addSeparator();
+    auto* safetyNoticeAction = helpMenu->addAction(tr("Safety &Notice..."));
+    connect(safetyNoticeAction, &QAction::triggered, this, &MainWindow::onSafetyDisclaimerDialog);
     auto* aboutAction = helpMenu->addAction(tr("About %1").arg(QApplication::applicationName()));
     connect(aboutAction, &QAction::triggered, this, &MainWindow::onAboutDialog);
 
@@ -1408,10 +1416,16 @@ MainWindow::MainWindow(QWidget* parent)
             if (m_machinePanel)
                 m_machinePanel->setConnectionState(m_machineController->connectionState());
         });
-        connect(m_machinePanel, &MachinePanel::homeRequested, this, [this]() { m_machineController->home(); });
+        connect(m_machinePanel, &MachinePanel::homeRequested, this, [this]() {
+            if (!ensureActiveMachineCalibrated(tr("Home"))) return;
+            m_machineController->home();
+        });
         connect(m_machinePanel, &MachinePanel::frameRequested, this, &MainWindow::frameActiveJob);
         connect(m_machinePanel, &MachinePanel::jogRequested, this,
-                [this](units::Micron dx, units::Micron dy) { m_machineController->jog(dx, dy); });
+                [this](units::Micron dx, units::Micron dy) {
+            if (!ensureActiveMachineCalibrated(tr("Jog"))) return;
+            m_machineController->jog(dx, dy);
+        });
         connect(m_machinePanel, &MachinePanel::unlockRequested, this,
                 [this]() { m_machineController->clearAlarm(); });
         connect(m_machinePanel, &MachinePanel::manageMachinesRequested, this, &MainWindow::openManageMachinesDialog);
@@ -1436,28 +1450,38 @@ MainWindow::MainWindow(QWidget* parent)
             m_machinePanel->setConnectionState(m_machineController->connectionState());
         syncMachineBottomPanel();
     });
-    connect(m_machineBottomPanel, &MachineBottomPanel::homeRequested,
-            this, [this]() { m_machineController->home(); });
+    connect(m_machineBottomPanel, &MachineBottomPanel::homeRequested, this, [this]() {
+        if (!ensureActiveMachineCalibrated(tr("Home"))) return;
+        m_machineController->home();
+    });
     connect(m_machineBottomPanel, &MachineBottomPanel::unlockRequested,
             this, [this]() { m_machineController->clearAlarm(); });
     connect(m_machineBottomPanel, &MachineBottomPanel::jogRequested, this,
             [this](units::Micron dx, units::Micron dy, units::Micron dz, double feedMmPerMin) {
+        if (!ensureActiveMachineCalibrated(tr("Jog"))) return;
         m_machineController->jog(dx, dy, dz, feedMmPerMin);
     });
     connect(m_machineBottomPanel, &MachineBottomPanel::setOriginRequested, this, [this]() {
+        if (!ensureActiveMachineCalibrated(tr("Set Origin"))) return;
         // Captured in the application, never written to the controller
         // (feat-audid-origin.md §3): the old G10 L20 moved the machine's own
         // G54 and with it every absolute job and the canvas marker.
         if (m_machineController->setWorkOrigin()) {
             showViewportStatusMessage(tr("Set the user origin to the current head position"), 4000);
+        } else if (m_machineController->lastPosition().has_value()) {
+            showViewportStatusMessage(
+                tr("Cannot set user origin outside the bed (negative coordinates) — home or zero "
+                   "the machine at its (0, 0) corner first"), 6000);
         } else {
             showViewportStatusMessage(
                 tr("The controller has not reported the head position yet — connect and wait "
                    "for a status report before setting the origin"), 6000);
         }
     });
-    connect(m_machineBottomPanel, &MachineBottomPanel::goToOriginRequested,
-            this, [this]() { m_machineController->moveToWorkOrigin(); });
+    connect(m_machineBottomPanel, &MachineBottomPanel::goToOriginRequested, this, [this]() {
+        if (!ensureActiveMachineCalibrated(tr("Go to Origin"))) return;
+        m_machineController->moveToWorkOrigin();
+    });
     connect(m_machineBottomPanel, &MachineBottomPanel::goToPositionRequested,
             this, &MainWindow::goToSavedPosition);
     connect(m_machineBottomPanel, &MachineBottomPanel::clearOriginRequested, this, [this]() {
@@ -1508,6 +1532,8 @@ MainWindow::MainWindow(QWidget* parent)
     });
     connect(m_machineBottomPanel, &MachineBottomPanel::testFireRequested, this,
             [this](double powerPercent, int durationMs) {
+        if (!ensureActiveMachineCalibrated(tr("Test Fire")))
+            return;
         // A refusal here is not a device error: the controller never heard
         // the request. It is almost always the one knowable cause -- nothing
         // has told the app what S means on this board yet ($30).
@@ -1519,6 +1545,8 @@ MainWindow::MainWindow(QWidget* parent)
     });
     connect(m_machineBottomPanel, &MachineBottomPanel::stopRequested,
             this, [this]() { m_machineController->stopJob(); });
+    connect(m_machineBottomPanel, &MachineBottomPanel::calibrateMachineRequested,
+            this, &MainWindow::openMachineCalibrationDialog);
     connect(m_machineBottomPanel, &MachineBottomPanel::manageMachinesRequested,
             this, &MainWindow::openManageMachinesDialog);
 
@@ -3024,6 +3052,8 @@ void MainWindow::submitActiveJob()
 {
     if (!m_doc || !m_machineController)
         return;
+    if (!ensureActiveMachineCalibrated(tr("Burn"), /*continueAfterWizard=*/false))
+        return;
 
     switch (m_machineController->lifecycleState()) {
         case JobLifecycleState::Planning:
@@ -3095,6 +3125,8 @@ void MainWindow::frameActiveJob()
 {
     if (!m_doc)
         return;
+    if (!ensureActiveMachineCalibrated(tr("Frame")))
+        return;
 
     // At the Machine panel's Jog speed, same field the canvas's Go To
     // Position tool reads via moveTo() -- framing used to go out as a bare
@@ -3118,6 +3150,9 @@ void MainWindow::openBurnWorkspace()
             tr("Connect a machine before opening the Burn workspace."));
         return;
     }
+
+    if (!ensureActiveMachineCalibrated(tr("Burn"), /*continueAfterWizard=*/true))
+        return;
 
     // How the workspace gets the run it draws, when it asks for one -- which
     // is after the operator has confirmed Start and before anything is sent
@@ -3308,6 +3343,8 @@ void MainWindow::onGoToPositionRequested(CanvasView* canvas, geometry::PointUm w
         showViewportStatusMessage(refusal, 5000);
         return;
     }
+    if (!ensureActiveMachineCalibrated(tr("Go to Position")))
+        return;
 
     // Judged against the area a JOB is judged against (same
     // MachineView::usableWorkArea(), same rect the canvas drew), not the bed:
@@ -3591,6 +3628,136 @@ void MainWindow::openManageMachinesDialog()
     // Edits to the active profile already take the machineUpdated path above,
     // which refreshes the controller and marker immediately after Save.
     syncCanvasWorkArea();
+}
+
+void MainWindow::openMachineCalibrationDialog()
+{
+    if (!m_machineController) return;
+    const MachineProfile active = m_machineController->profile();
+    if (active.id == kInvalidMachineId) {
+        AppMessageDialog::information(this, tr("Machine Calibration"),
+            tr("Select or add a machine first in Manage Machines."));
+        return;
+    }
+
+    auto* screen = new MachineCalibrationScreen(active, m_machineController);
+    connect(screen, &MachineCalibrationScreen::requestSetActive, this, [this](MachineId id) {
+        applyMachineProfile(id);
+    });
+    connect(screen, &MachineCalibrationScreen::requestConnect, this, [this]() {
+        m_machineController->connectToMachine();
+        if (m_machinePanel)
+            m_machinePanel->setConnectionState(m_machineController->connectionState());
+        syncMachineBottomPanel();
+    });
+    connect(screen, &MachineCalibrationScreen::machineCalibrated, this,
+            [this](MachineId id, bool orientationChanged) {
+        if (m_machineController->profile().id == id && orientationChanged) {
+            const bool droppedConnection =
+                m_machineController->connectionState() != ConnectionState::Disconnected;
+            applyMachineProfile(id);
+            if (droppedConnection) {
+                AppMessageDialog::information(this, tr("Machine Calibrated"),
+                    tr("\"%1\" was disconnected so its verified axis orientation and origin "
+                       "could be applied. Reconnect when you are ready.")
+                        .arg(m_machineController->profile().name));
+            } else {
+                showViewportStatusMessage(
+                    tr("Saved calibration for \"%1\"").arg(m_machineController->profile().name), 4000);
+            }
+        } else {
+            if (m_machinePanel) {
+                m_machinePanel->setProfiles(MachineStore::instance().profiles(),
+                                            m_machineController->profile().id);
+            }
+            syncMachineBottomPanel();
+            syncCanvasWorkArea();
+            showViewportStatusMessage(
+                tr("Saved calibration for \"%1\"").arg(m_machineController->profile().name), 4000);
+        }
+    });
+
+    auto* dialog = new RmlUiDialog(screen, this);
+    dialog->exec();
+    dialog->deleteLater();
+
+    if (m_machinePanel)
+        m_machinePanel->setProfiles(MachineStore::instance().profiles(), m_machineController->profile().id);
+    syncMachineBottomPanel();
+    syncCanvasWorkArea();
+}
+
+bool MainWindow::ensureActiveMachineCalibrated(const QString& actionName, bool continueAfterWizard)
+{
+    if (!m_machineController)
+        return false;
+    const MachineProfile active = m_machineController->profile();
+    if (!machine::calibration::requiresCalibration(active))
+        return true;
+    if (m_uncalibratedSessionApproved.contains(active.id))
+        return true;
+
+    const QString text = tr(
+        "\"%1\" has not been calibrated yet.\n\n"
+        "Axis directions, home/zero position, and laser settings ($30\xE2\x80\x93$32) have not "
+        "been verified. Do you want to run Machine Calibration first, or continue with %2 "
+        "without calibrating?\n\n"
+        "If you continue without calibrating, you will not be asked again during this session, "
+        "but this reminder will return the next time you open Hazor Burn until calibration is "
+        "completed.")
+        .arg(active.name, actionName);
+
+    const int picked = AppMessageDialog::choice(
+        this, tr("Machine Not Calibrated"), text, AppMessageDialog::Icon::Warning,
+        {
+            {tr("Cancel"), QMessageBox::RejectRole},
+            {tr("Continue Without Calibrating"), QMessageBox::ActionRole},
+            {tr("Run Machine Calibration"), QMessageBox::AcceptRole},
+        },
+        /*defaultIndex=*/2);
+
+    if (picked == 2) {
+        openMachineCalibrationDialog();
+        return continueAfterWizard
+            && !machine::calibration::requiresCalibration(m_machineController->profile())
+            && m_machineController->connectionState() != ConnectionState::Disconnected;
+    }
+
+    if (picked == 1) {
+        m_uncalibratedSessionApproved.insert(active.id);
+        showViewportStatusMessage(
+            tr("Continuing with \"%1\" without calibration for this session").arg(active.name), 5000);
+        return true;
+    }
+
+    return false;
+}
+
+void MainWindow::showSafetyDisclaimerIfNeeded()
+{
+    if (SafetyDisclaimerScreen::isAccepted())
+        return;
+
+    auto* screen = new SafetyDisclaimerScreen(/*reviewOnly=*/false);
+    auto* dialog = new RmlUiDialog(screen, this);
+    dialog->exec();
+    const bool quit = screen->requestedQuit();
+    dialog->deleteLater();
+
+    if (quit)
+        QApplication::quit();
+}
+
+void MainWindow::onSafetyDisclaimerDialog()
+{
+    auto* screen = new SafetyDisclaimerScreen(/*reviewOnly=*/true);
+    auto* dialog = new RmlUiDialog(screen, this);
+    dialog->exec();
+    const bool openCal = screen->requestedCalibration();
+    dialog->deleteLater();
+
+    if (openCal)
+        openMachineCalibrationDialog();
 }
 
 void MainWindow::openPresetManagerDialog()

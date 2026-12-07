@@ -245,6 +245,7 @@ int main(int argc, char* argv[])
                 // MainWindow starts on its permanent Home tab. A directly
                 // supplied project selects its document tab; no blank document
                 // is manufactured when startup has no file association.
+                window->showSafetyDisclaimerIfNeeded();
             });
         });
 

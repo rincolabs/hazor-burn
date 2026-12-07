@@ -337,6 +337,11 @@ void MachineController::updateFirmwareSnapshot(const QHash<int, double>& firmwar
     refreshCapabilities();
 }
 
+void MachineController::markCalibrationVerified()
+{
+    m_profile.calibration.verified = true;
+}
+
 void MachineController::connectToMachine()
 {
     if (!m_backend) {
@@ -1813,6 +1818,21 @@ void MachineController::home()
 bool MachineController::setWorkOrigin()
 {
     if (!m_lastPosition) return false;
+    // Refuse to capture an origin outside the controller's positive bed
+    // envelope [0, bedX] x [0, bedY]: CommandGuard enforces those bounds on
+    // every subsequent move/job, so a negative origin (e.g. from jogging past
+    // power-on 0,0 on an unhomed machine) would block execution.
+    if (m_profile.hardware.bed.widthUm > 0 && m_profile.hardware.bed.heightUm > 0) {
+        const machine::MachineView view = makeMachineView(m_profile.hardware, m_profile.user);
+        const geometry::PointUm dev = view.toDevice(*m_lastPosition);
+        const units::Micron bedDevX = m_profile.hardware.swapXY
+            ? m_profile.hardware.bed.heightUm : m_profile.hardware.bed.widthUm;
+        const units::Micron bedDevY = m_profile.hardware.swapXY
+            ? m_profile.hardware.bed.widthUm : m_profile.hardware.bed.heightUm;
+        constexpr units::Micron kTol = 1; // 1 um, matching SafetyPolicy::positionToleranceMm
+        if (dev.x < -kTol || dev.y < -kTol || dev.x > bedDevX + kTol || dev.y > bedDevY + kTol)
+            return false;
+    }
     m_userOrigin = *m_lastPosition;
     m_userOriginStale = false;
     emit userOriginChanged();

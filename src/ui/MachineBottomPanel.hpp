@@ -90,6 +90,7 @@ signals:
     void jobOriginChanged(cam::JobOrigin jobOrigin);
     void testFireRequested(double powerPercent, int durationMs);
     void stopRequested();
+    void calibrateMachineRequested();
     void manageMachinesRequested();
     void closeRequested();
 
@@ -137,6 +138,7 @@ private:
     MachineSelectorButton* m_selector = nullptr;
     QMenu* m_machineMenu = nullptr;
     QToolButton* m_connectButton = nullptr;
+    QToolButton* m_calibrateButton = nullptr;
     QLabel* m_controllerValue = nullptr;
     QLabel* m_portValue = nullptr;
     QLabel* m_baudValue = nullptr;

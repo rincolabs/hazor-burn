@@ -1126,6 +1126,13 @@ BOOST_AUTO_TEST_CASE(set_origin_captures_the_reported_position_without_touching_
 
     ctrl.clearWorkOrigin();
     BOOST_TEST(!ctrl.userOrigin().has_value());
+
+    // Negative / out-of-bed controller coordinates must never be captured as a
+    // user origin: CommandGuard enforces [0, bed] in device coordinates, so a
+    // negative origin would break subsequent jobs and moves.
+    transport.simulateReceive(QByteArray("<Idle|MPos:-25.000,-10.000,0.000>\n"));
+    BOOST_TEST(!ctrl.setWorkOrigin());
+    BOOST_TEST(!ctrl.userOrigin().has_value());
 }
 
 BOOST_AUTO_TEST_CASE(a_user_origin_plan_lands_its_job_origin_point_on_the_origin)

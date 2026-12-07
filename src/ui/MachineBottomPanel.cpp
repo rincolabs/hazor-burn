@@ -1,6 +1,7 @@
 #include "MachineBottomPanel.hpp"
 
 #include "geometry/Units.hpp"
+#include "machine/calibration/CalibrationHelpers.hpp"
 #include "theme/Theme.hpp"
 #include "theme/ThemeManager.hpp"
 #include "ui/AppCheckBox.hpp"
@@ -801,6 +802,18 @@ QWidget* MachineBottomPanel::buildHeader()
     layout->addWidget(m_statusPill);
     layout->addStretch();
 
+    m_calibrateButton = new QToolButton(header);
+    m_calibrateButton->setObjectName(QStringLiteral("machinePanelHeaderButton"));
+    m_calibrateButton->setText(tr("Calibrate"));
+    m_calibrateButton->setIcon(machineIcon(Glyph::Target));
+    m_calibrateButton->setIconSize(QSize(13, 13));
+    m_calibrateButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_calibrateButton->setFixedHeight(kHeaderButtonHeight);
+    m_calibrateButton->setToolTip(tr("Verify axis directions, homing, and laser settings"));
+    connect(m_calibrateButton, &QToolButton::clicked,
+            this, &MachineBottomPanel::calibrateMachineRequested);
+    layout->addWidget(m_calibrateButton);
+
     auto* manageButton = new QToolButton(header);
     manageButton->setObjectName(QStringLiteral("machinePanelHeaderButton"));
     manageButton->setText(tr("Machine Manager"));
@@ -1510,6 +1523,13 @@ void MachineBottomPanel::updateReadout()
 void MachineBottomPanel::updateInformation()
 {
     const bool hasMachine = m_profile.id != kInvalidMachineId;
+    if (m_calibrateButton) {
+        const bool needsCal = machine::calibration::requiresCalibration(m_profile);
+        m_calibrateButton->setText(needsCal ? tr("Calibrate (Required)") : tr("Calibrate"));
+        m_calibrateButton->setToolTip(needsCal
+            ? tr("Run Machine Calibration before burning or test-firing this machine")
+            : tr("Verify axis directions, homing, and laser settings"));
+    }
     const QString dash = QStringLiteral("—");
 
     QString controller = QStringLiteral("%1 %2").arg(m_firmware.name, m_firmware.version).trimmed();

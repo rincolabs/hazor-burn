@@ -12,6 +12,7 @@ class QMenu;
 #include <cstdint>
 #include <functional>
 #include <QHash>
+#include <QSet>
 #include "core/Document.hpp"
 #include "core/GridTypes.hpp"
 #include "machine/profile/MachineProfile.hpp"
@@ -108,6 +109,10 @@ public:
     // maximized on a first run, and arms workspace autosave. main.cpp calls
     // this instead of show()/showMaximized().
     void showWithRestoredWorkspace();
+
+    // Displays the one-time open-source & laser safety disclaimer on first
+    // launch (until the user acknowledges the current version).
+    void showSafetyDisclaimerIfNeeded();
 
     // ── WorkspaceHost ────────────────────────────────────────────────
     QByteArray captureWorkspaceState() const override;
@@ -246,6 +251,7 @@ private slots:
     void onTabCloseRequested(int index);
     void onTabChanged(int index);
     void onSettings();
+    void onSafetyDisclaimerDialog();
     void onAboutDialog();
     void onConfigureAgent();
     void onGenerativeFill();
@@ -509,6 +515,8 @@ private:
     // canvas click takes, so the two ways of asking cannot drift apart.
     void goToSavedPosition();
     void openManageMachinesDialog();
+    void openMachineCalibrationDialog();
+    bool ensureActiveMachineCalibrated(const QString& actionName, bool continueAfterWizard = false);
     void openPresetManagerDialog();
     // Pre-calculates the active document on the embedded firmware and plays it
     // back on a timeline. Connects nothing, sends nothing to a machine and
@@ -699,6 +707,10 @@ private:
     MachinePanel* m_machinePanel = nullptr;
     JobProgressPanel* m_jobProgressPanel = nullptr;
     MachineController* m_machineController = nullptr;
+    // Physical machines the operator explicitly chose to operate without
+    // calibrating during THIS app session (in-memory only; prompts once again
+    // on the next launch until calibration is actually completed).
+    QSet<MachineId> m_uncalibratedSessionApproved;
     ToolOptionsBar* m_toolBar = nullptr;
     ToolsPanel* m_toolsPanel = nullptr;
     AlignBar* m_alignBar = nullptr;

@@ -26,6 +26,7 @@ struct ManageMachineRow {
     String badgeCls;
     bool isActive = false;
     bool isVirtual = false;
+    bool uncalibrated = false;
     String toggleLabel; // "Connect" / "Disconnect" -- only shown when isActive
 };
 
@@ -74,6 +75,7 @@ private:
     void rebuild();
     void openAdd();
     void openEdit(MachineId id);
+    void openCalibrate(MachineId id);
     void openReassociate(MachineId id);
     void removeMachine(MachineId id);
 
@@ -81,6 +83,7 @@ private:
     void evToggleConnection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void evSetActive(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void evEdit(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void evCalibrate(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void evReassociate(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void evRemove(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void evClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);

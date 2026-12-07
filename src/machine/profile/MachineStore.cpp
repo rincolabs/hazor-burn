@@ -148,6 +148,7 @@ QJsonObject toJson(const MachineProfile& p)
     o["user"] = user;
 
     QJsonObject cal;
+    cal["verified"] = p.calibration.verified;
     cal["scaleTrimX"] = p.calibration.scaleTrimX;
     cal["scaleTrimY"] = p.calibration.scaleTrimY;
     cal["backlashXMm"] = p.calibration.backlashXMm;
@@ -240,6 +241,7 @@ MachineProfile fromJson(const QJsonObject& o)
     }
 
     const QJsonObject cal = o.value("calibration").toObject();
+    p.calibration.verified = cal.value("verified").toBool(false);
     p.calibration.scaleTrimX = cal.value("scaleTrimX").toDouble(1.0);
     p.calibration.scaleTrimY = cal.value("scaleTrimY").toDouble(1.0);
     p.calibration.backlashXMm = cal.value("backlashXMm").toDouble(0.0);

@@ -27,7 +27,10 @@
 			<div class="hz-group" data-for="m : rows">
 				<div class="hz-group-head">
 					<div class="hz-group-title"><span>{{m.name}}</span></div>
-					<span class="hz-badge" data-attr-class="m.badge_cls">{{m.badge}}</span>
+					<div class="hz-row">
+						<span class="hz-badge warn" style="margin-right: 8dp" data-if="m.uncalibrated">Uncalibrated</span>
+						<span class="hz-badge" data-attr-class="m.badge_cls">{{m.badge}}</span>
+					</div>
 				</div>
 				<div class="hz-group-body">
 					<div class="hz-row hz-between">
@@ -35,6 +38,7 @@
 						<div class="hz-row">
 							<button class="hz-btn sm" style="margin-right: 8dp" data-if="m.is_active" data-event-click="toggle_connection">{{m.toggle_label}}</button>
 							<button class="hz-btn sm" style="margin-right: 8dp" data-if="!m.is_active" data-event-click="set_active(it_index)">Set Active</button>
+							<button class="hz-btn ghost sm" style="margin-right: 8dp" data-event-click="calibrate(it_index)">Calibrate</button>
 							<button class="hz-btn ghost sm" style="margin-right: 8dp" data-if="!m.is_virtual" data-event-click="edit(it_index)">Edit</button>
 							<button class="hz-btn ghost sm" style="margin-right: 8dp" data-if="!m.is_virtual" data-event-click="reassociate(it_index)">Reassociate Controller</button>
 							<button class="hz-btn danger sm" data-if="!m.is_virtual" data-event-click="remove(it_index)">Remove</button>

@@ -706,8 +706,12 @@ add_executable(Hazor WIN32 MACOSX_BUNDLE
     src/ui/machine/rml/MachineWizardScreen.hpp
     src/ui/machine/rml/MachineEditScreen.cpp
     src/ui/machine/rml/MachineEditScreen.hpp
+    src/ui/machine/rml/MachineCalibrationScreen.cpp
+    src/ui/machine/rml/MachineCalibrationScreen.hpp
     src/ui/machine/rml/ManageMachinesScreen.cpp
     src/ui/machine/rml/ManageMachinesScreen.hpp
+    src/ui/SafetyDisclaimerScreen.cpp
+    src/ui/SafetyDisclaimerScreen.hpp
     # Preset Manager: an RmlUi screen (src/resources/rmlui/presets/) over the
     # preset library (src/presets/), hosted by RmlUiDialog in manage mode and
     # by PresetPicker in selection mode.
@@ -1149,6 +1153,8 @@ set(MACHINE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/profile/MachineStore.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/profile/VirtualMachine.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/profile/VirtualMachine.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/calibration/CalibrationHelpers.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/calibration/CalibrationHelpers.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/capabilities/ControllerCapabilities.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/jobs/JobValidator.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/machine/jobs/JobValidator.cpp

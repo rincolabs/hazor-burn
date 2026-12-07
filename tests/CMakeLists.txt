@@ -556,6 +556,15 @@ hazor_test(machineview
     SOURCES ${HAZOR_ROOT}/src/machine/profile/MachineView.cpp
     LIBS Qt6::Gui)
 
+# machine/calibration/CalibrationHelpers -- orientation/homing math behind
+# MachineCalibrationScreen: $23 mask round-trips, live draft-to-session jog
+# translation, work-axis inversion under swapXY, and origin updates that
+# preserve already-verified axis directions.
+hazor_test(machine-calibration
+    SOURCES ${HAZOR_ROOT}/src/machine/calibration/CalibrationHelpers.cpp
+            ${HAZOR_ROOT}/src/machine/profile/MachineView.cpp
+    LIBS Qt6::Core)
+
 # JobValidator asks MachineView for the usable work area and for the
 # effective per-axis flips rather than recomposing either (a margin is a
 # keep-out at the DEVICE's home corner, so which work-space edge it insets

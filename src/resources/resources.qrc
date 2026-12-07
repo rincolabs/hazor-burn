@@ -356,9 +356,11 @@
         <file>brushes/presets/edge-refine-soft.json</file>
         <file>swatches/default-presets.json</file>
         <file>rmlui/hazor.rcss</file>
+        <file>rmlui/safety-disclaimer.rml</file>
         <file>rmlui/machine/wizard.rml</file>
         <file>rmlui/machine/edit.rml</file>
         <file>rmlui/machine/manage.rml</file>
+        <file>rmlui/machine/calibration.rml</file>
         <file>rmlui/machine/panel-general.rml</file>
         <file>rmlui/machine/panel-workspace.rml</file>
         <file>rmlui/machine/panel-laser.rml</file>

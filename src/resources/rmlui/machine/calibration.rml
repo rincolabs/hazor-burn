@@ -1,0 +1,373 @@
+<!--
+	Machine Calibration: 5-step guided safety and orientation verification.
+	View model: "machine_calibration" (src/ui/machine/rml/MachineCalibrationScreen.cpp).
+	Ported from tmp/hazor-burn-ui-1.3/hazor-burn-ui/screens/CalibrationWizard.dc.html
+	and aligned with Hazor Burn's MachineView / StartFrom / SafetyPolicy pipeline.
+	The laser is never fired anywhere in this wizard.
+-->
+<rml>
+<head>
+	<title>Machine Calibration</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<div class="hz-root hz-dialog" data-model="machine_calibration">
+
+	<div class="hz-header">
+		<div class="hz-header-text">
+			<div class="hz-t-title">Machine Calibration</div>
+			<div class="hz-t-hint">{{header_sub}}</div>
+		</div>
+		<div class="hz-row">
+			<span class="hz-t-hint" style="margin-right: 12dp">{{step_counter}}</span>
+			<span class="hz-badge" data-attr-class="state_cls">{{state_label}}</span>
+		</div>
+	</div>
+
+	<div style="display: flex; flex-direction: row; flex: 1 1 0dp; min-height: 0dp">
+		<div class="hz-steps">
+			<button class="hz-step" data-for="s : steps" data-class-current="s.current" data-class-done="s.done"
+				data-attrif-disabled="s.locked" data-event-click="go_step(it_index)">
+				<span class="hz-step-index">{{s.n}}</span>
+				<span><div class="hz-step-label">{{s.label}}</div><div class="hz-step-sub">{{s.sub}}</div></span>
+			</button>
+		</div>
+
+		<div class="hz-body" style="flex: 1 1 0dp; min-width: 0dp; padding: 20dp 22dp">
+
+			<!-- ============ 1 · PREPARE ============ -->
+			<div data-if="is_prepare">
+				<div class="hz-t-title">Before you start</div>
+				<div class="hz-t-label" style="margin-top: 4dp; line-height: 17dp">Hazor will move the machine in small, controlled steps to verify axis directions, home position, and laser settings. The laser is never fired during calibration.</div>
+
+				<div class="hz-notice warn" style="margin-top: 14dp; align-items: center" data-if="show_connect_banner">
+					<span class="hz-notice-dot" style="margin-top: 0dp"></span>
+					<span class="hz-fill"><span class="hz-notice-title">{{connect_banner_title}}</span> {{connect_banner_text}}</span>
+					<button class="hz-btn primary sm" data-if="can_request_connect" data-event-click="connect_machine">Connect</button>
+				</div>
+
+				<div class="hz-notice err" style="margin-top: 14dp" data-if="job_busy">
+					<span class="hz-notice-dot"></span>
+					<span><span class="hz-notice-title">A job is currently active.</span> Stop or finish the running job before calibrating the machine.</span>
+				</div>
+
+				<div class="hz-notice warn" style="margin-top: 14dp; align-items: center" data-if="is_alarmed">
+					<span class="hz-notice-dot" style="margin-top: 0dp"></span>
+					<span class="hz-fill"><span class="hz-notice-title">Controller is in Alarm state.</span> Machines with homing enabled often start locked. Unlock ($X) so Hazor can run the safe 10 mm axis checks before homing.</span>
+					<button class="hz-btn primary sm" data-event-click="unlock_alarm">Unlock ($X)</button>
+				</div>
+
+				<div class="hz-notice info" style="margin-top: 14dp" data-if="soft_limits_on">
+					<span class="hz-notice-dot"></span>
+					<span><span class="hz-notice-title">Soft limits ($20) are enabled.</span> If the machine has not homed yet, the controller may refuse jog moves until it knows its position.</span>
+				</div>
+
+				<div class="hz-group" style="margin-top: 14dp">
+					<div class="hz-group-head">
+						<div class="hz-group-title"><span>Controller</span></div>
+						<div class="hz-row">
+							<button class="hz-btn ghost sm" style="margin-right: 8dp" data-if="can_reread" data-attrif-disabled="reading_fw" data-event-click="reread_firmware">Re-read ($$)</button>
+							<span class="hz-badge" data-attr-class="ctrl_badge_cls">{{ctrl_badge}}</span>
+						</div>
+					</div>
+					<div class="hz-group-body" style="display: flex; flex-direction: row">
+						<div class="hz-fill" style="padding-right: 16dp">
+							<div class="hz-kv"><span class="hz-kv-k">Firmware</span><span class="hz-kv-v">{{info_firmware}}</span></div>
+							<div class="hz-kv"><span class="hz-kv-k">Connection</span><span class="hz-kv-v">{{info_port}}</span></div>
+							<div class="hz-kv"><span class="hz-kv-k">Workspace</span><span class="hz-kv-v">{{info_workspace}}</span></div>
+							<div class="hz-kv"><span class="hz-kv-k">Profile</span><span class="hz-kv-v">{{info_orientation}}</span></div>
+						</div>
+						<div class="hz-fill">
+							<div class="hz-t-hint" style="margin-bottom: 4dp">{{read_params_heading}}</div>
+							<div class="hz-progress indeterminate" style="margin: 8dp 0dp" data-if="reading_fw"><div class="hz-progress-bar"></div></div>
+							<div class="hz-kv" style="padding: 2dp 0dp" data-for="p : read_params">
+								<span class="hz-kv-k" style="width: 44dp; font-weight: bold">{{p.code}}</span>
+								<span class="hz-kv-v">{{p.text}}</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="hz-group" style="margin-top: 14dp">
+					<div class="hz-group-head">
+						<div class="hz-group-title"><span>Safety check</span></div>
+						<span class="hz-t-hint">All three are required</span>
+					</div>
+					<div class="hz-group-body">
+						<label class="hz-check" style="margin-bottom: 8dp">
+							<input type="checkbox" data-checked="check0"/>
+							<span class="hz-check-box"><span class="hz-mark"></span></span>
+							<span class="hz-check-label">The laser head is roughly in the middle of the bed</span>
+						</label>
+						<label class="hz-check" style="margin-bottom: 8dp">
+							<input type="checkbox" data-checked="check1"/>
+							<span class="hz-check-box"><span class="hz-mark"></span></span>
+							<span class="hz-check-label">Nothing blocks the gantry or the laser head</span>
+						</label>
+						<label class="hz-check">
+							<input type="checkbox" data-checked="check2"/>
+							<span class="hz-check-box"><span class="hz-mark"></span></span>
+							<span class="hz-check-label">I can reach the machine's power switch or emergency stop</span>
+						</label>
+					</div>
+				</div>
+				<div class="hz-help" style="margin-top: 10dp">Axis direction corrections are saved to your Hazor machine profile without altering controller EEPROM ($3). Any firmware setting you choose to change ($23, $32) is listed in the summary.</div>
+			</div>
+
+			<!-- ============ 2 · AXIS & MOVEMENT ============ -->
+			<div data-if="is_axis">
+				<div class="hz-t-title">Axis movement verification</div>
+				<div class="hz-t-label" style="margin-top: 4dp">Hazor moves each axis 10 mm and returns it to start. Watch the laser head and confirm where it went.</div>
+
+				<div class="hz-row" style="margin-top: 14dp">
+					<div class="hz-group hz-fill" data-for="a : axis_rows" data-style-margin-right="a.mr" style="padding: 10dp 14dp">
+						<div class="hz-row hz-between">
+							<span class="hz-t-section">{{a.label}}</span>
+							<span class="hz-badge" data-attr-class="a.badge_cls">{{a.badge}}</span>
+						</div>
+						<div class="hz-t-hint" style="margin-top: 3dp">{{a.detail}}</div>
+					</div>
+				</div>
+
+				<div class="hz-group" style="margin-top: 14dp" data-if="axis_testing">
+					<div class="hz-group-body" style="display: flex; flex-direction: row; align-items: flex-start">
+						<!-- top-down bed illustration: Front (operator) at bottom -->
+						<div style="position: relative; flex: 0 0 auto; width: 260dp; height: 240dp; background-color: ${bg-well}; border-width: 1dp; border-color: ${border-subtle}; border-radius: 4dp">
+							<div style="position: absolute; left: 50dp; top: 24dp; width: 160dp; height: 160dp; background-color: ${bg-card}; border-width: 1dp; border-color: ${border-hover}"></div>
+							<div style="position: absolute; left: 50dp; top: 6dp; width: 160dp; text-align: center; font-size: 11dp; color: ${text-dim}">Back</div>
+							<div style="position: absolute; left: 50dp; top: 190dp; width: 160dp; text-align: center; font-size: 11dp; color: ${text-dim}">Front (you)</div>
+							<div style="position: absolute; background-color: ${accent-hi}"
+								data-style-left="arrow_l" data-style-top="arrow_t"
+								data-style-width="arrow_w" data-style-height="arrow_h"></div>
+							<div style="position: absolute; font-size: 13dp; font-weight: bold; color: ${accent-hi}"
+								data-style-left="arrow_tl" data-style-top="arrow_tt">{{arrow_text}}</div>
+							<div style="position: absolute; left: 122dp; top: 96dp; width: 16dp; height: 16dp; border-radius: 8dp; background-color: ${white}; border-width: 3dp; border-color: ${accent}"></div>
+							<div style="position: absolute; left: 0dp; top: 214dp; width: 260dp; text-align: center; font-size: 11dp; color: ${text-dim}">Expected movement</div>
+						</div>
+
+						<div class="hz-fill" style="margin-left: 22dp">
+							<div class="hz-t-eyebrow">{{test_eyebrow}}</div>
+							<div class="hz-t-section" style="margin-top: 10dp">{{test_action}}</div>
+							<div style="font-size: 32dp; font-weight: bold; color: ${white}; margin-top: 2dp">10 mm</div>
+							<div class="hz-t-label" style="margin-top: 2dp">{{test_status}}</div>
+
+							<div class="hz-progress indeterminate" style="margin-top: 10dp; width: 260dp" data-if="test_busy"><div class="hz-progress-bar"></div></div>
+
+							<div class="hz-t-hint" style="margin-top: 10dp">{{test_pos}}</div>
+
+							<div style="margin-top: 14dp" data-if="test_asking">
+								<div class="hz-t-section">{{test_question}}</div>
+								<div class="hz-row hz-wrap" style="margin-top: 10dp">
+									<button class="hz-btn primary" style="margin: 0dp 8dp 8dp 0dp" data-event-click="axis_answer_yes">{{test_yes_label}}</button>
+									<button class="hz-btn" style="margin: 0dp 8dp 8dp 0dp" data-event-click="axis_answer_reversed">{{test_rev_label}}</button>
+									<button class="hz-btn ghost" style="margin: 0dp 0dp 8dp 0dp" data-event-click="axis_answer_swapped">{{test_swap_label}}</button>
+								</div>
+							</div>
+
+							<div class="hz-notice" data-attr-class="test_note_cls" style="margin-top: 14dp" data-if="test_has_note">
+								<span class="hz-notice-dot"></span>
+								<span>{{test_note}}</span>
+							</div>
+
+							<div class="hz-row" style="margin-top: 14dp">
+								<button class="hz-btn primary" data-if="test_can_run" data-event-click="axis_run">{{test_run_label}}</button>
+								<button class="hz-btn danger" data-if="test_busy" data-event-click="stop_motion">Stop</button>
+								<button class="hz-btn" style="margin-left: 8dp" data-if="test_alarmed" data-event-click="unlock_alarm">Unlock ($X)</button>
+								<span class="hz-t-hint" style="margin-left: 12dp">10 mm at 600 mm/min, one move at a time</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="hz-notice info" style="margin-top: 14dp; align-items: center" data-if="axis_all_ok">
+					<span class="hz-notice-dot" style="margin-top: 0dp"></span>
+					<span class="hz-fill"><span class="hz-notice-title">Both axes confirmed.</span> Physical X and Y movement matches what Hazor shows on screen.</span>
+					<button class="hz-btn ghost sm" data-event-click="axis_retest_all">Test again</button>
+				</div>
+			</div>
+
+			<!-- ============ 3 · HOME ============ -->
+			<div data-if="is_home">
+				<div class="hz-t-title">Home position</div>
+				<div class="hz-t-label" style="margin-top: 4dp; line-height: 17dp">Home is the machine's fixed corner reference. It is separate from your per-job origin in the workspace.</div>
+
+				<div class="hz-notice" data-attr-class="home_mode_cls" style="margin-top: 14dp; align-items: center">
+					<span class="hz-notice-dot" style="margin-top: 0dp"></span>
+					<span class="hz-fill"><span class="hz-notice-title">{{home_mode_title}}</span> {{home_mode_text}}</span>
+					<button class="hz-btn ghost sm" data-attrif-disabled="home_busy" data-event-click="toggle_home_mode">{{home_mode_switch}}</button>
+				</div>
+
+				<div style="display: flex; flex-direction: row; align-items: flex-start; margin-top: 14dp">
+					<!-- four-corner bed diagram -->
+					<div style="position: relative; flex: 0 0 auto; width: 260dp; height: 250dp; background-color: ${bg-well}; border-width: 1dp; border-color: ${border-subtle}; border-radius: 4dp">
+						<div style="position: absolute; left: 50dp; top: 30dp; width: 160dp; height: 160dp; background-color: ${bg-card}; border-width: 1dp; border-color: ${border-hover}"></div>
+						<div style="position: absolute; left: 50dp; top: 10dp; width: 160dp; text-align: center; font-size: 11dp; color: ${text-dim}">Back</div>
+						<div style="position: absolute; left: 50dp; top: 198dp; width: 160dp; text-align: center; font-size: 11dp; color: ${text-dim}">Front (you)</div>
+						<button class="hz-origin-handle" data-for="c : corners"
+							data-class-selected="c.selected" data-class-done="c.done"
+							data-attrif-disabled="c.locked"
+							data-style-left="c.left" data-style-top="c.top"
+							data-event-click="pick_corner(it_index)"></button>
+						<div style="position: absolute; left: 0dp; top: 222dp; width: 260dp; text-align: center; font-size: 11dp; color: ${text-dim}">{{corner_caption}}</div>
+					</div>
+
+					<div class="hz-fill" style="margin-left: 22dp">
+						<!-- A · with homing switches -->
+						<div data-if="home_sensors">
+							<div class="hz-kv"><span class="hz-kv-k" style="width: 130dp">Homing cycle</span><span class="hz-kv-v">{{home_cycle_text}}</span></div>
+							<div class="hz-kv"><span class="hz-kv-k" style="width: 130dp">Homing direction</span><span class="hz-kv-v">{{home_dir_text}}</span></div>
+							<div class="hz-t-label" style="margin-top: 10dp; line-height: 17dp">The machine will move toward the <b style="color: ${white}">{{home_corner_name}}</b> corner until it triggers the limit switches, then pull off.</div>
+
+							<div class="hz-row" style="margin-top: 14dp">
+								<button class="hz-btn primary" data-attrif-disabled="home_busy" data-event-click="run_homing">{{home_run_label}}</button>
+								<button class="hz-btn danger" style="margin-left: 8dp" data-if="home_busy" data-event-click="stop_motion">Stop</button>
+							</div>
+
+							<div class="hz-progress indeterminate" style="margin-top: 10dp" data-if="home_busy"><div class="hz-progress-bar"></div></div>
+
+							<div style="margin-top: 14dp" data-if="home_asking">
+								<div class="hz-t-section">Did both axes stop at the {{home_corner_name}} switches?</div>
+								<div class="hz-row" style="margin-top: 10dp">
+									<button class="hz-btn primary" style="margin-right: 8dp" data-event-click="home_confirm_yes">Yes, confirm Home</button>
+									<button class="hz-btn" data-event-click="home_confirm_no">No, it went elsewhere</button>
+								</div>
+							</div>
+
+							<div class="hz-notice warn" style="margin-top: 14dp" data-if="home_pick_corner">
+								<span class="hz-notice-dot"></span>
+								<span>Click the corner on the bed diagram where your limit switches actually sit. Hazor updates $23 so you can run the homing test again.</span>
+							</div>
+						</div>
+
+						<!-- B · without homing switches -->
+						<div data-if="home_manual">
+							<div class="hz-t-label" style="line-height: 17dp">{{manual_guide}}</div>
+							<div style="display: flex; flex-direction: row; align-items: flex-start; margin-top: 12dp">
+								<div>
+									<div class="hz-row">
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp; margin-right: 4dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_xm_yp">&#x2196;</button>
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp; margin-right: 4dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_yp">Y+</button>
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_xp_yp">&#x2197;</button>
+									</div>
+									<div class="hz-row" style="margin-top: 4dp">
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp; margin-right: 4dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_xm">X&#x2212;</button>
+										<span style="width: 44dp; height: 38dp; margin-right: 4dp; border-radius: 4dp; background-color: ${bg-well}"></span>
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_xp">X+</button>
+									</div>
+									<div class="hz-row" style="margin-top: 4dp">
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp; margin-right: 4dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_xm_ym">&#x2199;</button>
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp; margin-right: 4dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_ym">Y&#x2212;</button>
+										<button class="hz-btn" style="width: 44dp; height: 38dp; padding: 0dp" data-attrif-disabled="home_busy" data-event-click="manual_jog_xp_ym">&#x2198;</button>
+									</div>
+								</div>
+								<div class="hz-fill" style="margin-left: 18dp">
+									<div class="hz-t-hint">Step</div>
+									<div class="hz-row hz-wrap" style="margin-top: 6dp">
+										<button class="hz-btn sm" style="margin: 0dp 6dp 6dp 0dp" data-for="j : jog_steps"
+											data-class-on="j.on" data-event-click="pick_jog_step(it_index)">{{j.label}}</button>
+									</div>
+									<div class="hz-t-hint" style="margin-top: 12dp">Controller position (WPos)</div>
+									<div class="hz-t-section" style="margin-top: 3dp">{{jog_pos}}</div>
+									<div class="hz-error-text" data-if="jog_pos_out_of_bed">Negative / outside bed — zero at the corner before continuing.</div>
+								</div>
+							</div>
+							<div class="hz-row hz-wrap" style="margin-top: 14dp">
+								<button class="hz-btn primary" style="margin: 0dp 8dp 6dp 0dp" data-attrif-disabled="home_busy" data-event-click="set_manual_home">Set Zero (0, 0) Here</button>
+								<button class="hz-btn" style="margin: 0dp 8dp 6dp 0dp" data-attrif-disabled="home_busy" data-event-click="confirm_manual_corner_only">Head Is Already at (0, 0)</button>
+								<button class="hz-btn danger" style="margin: 0dp 0dp 6dp 0dp" data-if="home_busy" data-event-click="stop_motion">Stop</button>
+							</div>
+							<div class="hz-help">Use small steps near the frame. For a permanent power-on zero with no offset, turn the machine off, move the head by hand to the {{home_corner_name}} corner, and turn it back on.</div>
+						</div>
+
+						<div class="hz-notice" data-attr-class="home_note_cls" style="margin-top: 14dp" data-if="home_has_note">
+							<span class="hz-notice-dot"></span>
+							<span>{{home_note}}</span>
+						</div>
+
+						<div class="hz-notice info" style="margin-top: 14dp" data-if="home_done">
+							<span class="hz-notice-dot"></span>
+							<span><span class="hz-notice-title">{{home_done_title}}</span> {{home_done_text}}</span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- ============ 4 · LASER ============ -->
+			<div data-if="is_laser">
+				<div class="hz-t-title">Laser configuration</div>
+				<div class="hz-t-label" style="margin: 4dp 0dp 14dp 0dp">Values are read from your controller. Nothing in this step fires the laser.</div>
+
+				<include src="panel-laser.rml"/>
+
+				<div class="hz-group" style="margin-top: 14dp" data-if="can_enable_laser_mode">
+					<div class="hz-group-head">
+						<div class="hz-group-title"><span>Enable Laser Mode on controller</span></div>
+						<span class="hz-badge warn">Recommended</span>
+					</div>
+					<div class="hz-group-body">
+						<div class="hz-row hz-between">
+							<span class="hz-t-label hz-fill" style="padding-right: 12dp">Your controller reported $32 = 0 (spindle mode). Enabling $32 = 1 dynamically scales laser power with speed and blanks the beam during rapid moves.</span>
+							<button class="hz-btn primary sm" data-attrif-disabled="writing_fw" data-event-click="enable_laser_mode">Write $32=1</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="hz-notice" data-attr-class="laser_note_cls" style="margin-top: 14dp" data-if="laser_has_note">
+					<span class="hz-notice-dot"></span>
+					<span>{{laser_note}}</span>
+				</div>
+
+				<div class="hz-help" style="margin-top: 12dp">After completing calibration, use <b>Frame</b> (beam off) and a low-power test on scrap material to confirm focus and power response.</div>
+			</div>
+
+			<!-- ============ 5 · SUMMARY ============ -->
+			<div data-if="is_summary">
+				<div class="hz-notice info" style="margin-bottom: 14dp" data-if="finished">
+					<span class="hz-notice-dot"></span>
+					<span><span class="hz-notice-title">Machine calibration saved.</span> {{finished_note}}</span>
+				</div>
+
+				<div class="hz-group">
+					<div class="hz-group-head">
+						<div class="hz-group-title"><span>Verified setup</span></div>
+						<span class="hz-badge ok">Verified</span>
+					</div>
+					<div class="hz-group-body">
+						<div class="hz-row hz-between" style="padding: 7dp 0dp; border-bottom-width: 1dp; border-bottom-color: ${border}" data-for="r : summary">
+							<span class="hz-t-label">{{r.k}}</span>
+							<span class="hz-row">
+								<span class="hz-t-section" style="font-weight: bold">{{r.v}}</span>
+								<span class="hz-badge" style="margin-left: 10dp" data-if="r.has_badge" data-attr-class="r.badge_cls">{{r.badge}}</span>
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="hz-group" style="margin-top: 14dp">
+					<div class="hz-group-head">
+						<div class="hz-group-title"><span>Written to controller EEPROM</span></div>
+						<span class="hz-t-hint">{{changes_count}}</span>
+					</div>
+					<div class="hz-group-body">
+						<div class="hz-kv" data-for="c : changes">
+							<span class="hz-kv-k" style="width: 60dp; font-weight: bold">{{c.code}}</span>
+							<span class="hz-kv-v">{{c.text}}</span>
+						</div>
+						<div class="hz-t-label" data-if="no_changes">No controller EEPROM settings were changed.</div>
+						<div class="hz-help" style="margin-top: 8dp" data-if="manual_ref_note">Any G92 zero set during calibration is temporary and clears on power-off. Always park the laser head at your reference corner before powering the machine on.</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<div class="hz-footer">
+		<button class="hz-btn ghost" data-attrif-disabled="moving" data-event-click="cancel">{{cancel_label}}</button>
+		<div class="hz-fill"><span class="hz-footer-note" style="margin-left: 12dp">{{footer_note}}</span></div>
+		<button class="hz-btn" data-attrif-disabled="back_disabled" data-event-click="go_back">Back</button>
+		<button class="hz-btn primary" style="margin-left: 8dp" data-attrif-disabled="next_disabled" data-event-click="go_next">{{next_label}}</button>
+	</div>
+</div>
+</body>
+</rml>

@@ -1,0 +1,82 @@
+<!--
+	First-run Safety Notice & Open-Source Disclaimer (also reviewable from
+	Help -> Safety Notice). View model: "safety_disclaimer"
+	(src/ui/SafetyDisclaimerScreen.cpp).
+-->
+<rml>
+<head>
+	<title>Important Safety Notice</title>
+	<link type="text/rcss" href=":/rmlui/hazor.rcss"/>
+</head>
+<body>
+<div class="hz-root hz-dialog" data-model="safety_disclaimer">
+
+	<div class="hz-header">
+		<div class="hz-header-text">
+			<div class="hz-t-title">Important Safety Notice</div>
+			<div class="hz-t-hint">Please read carefully before connecting or operating a laser machine</div>
+		</div>
+		<span class="hz-badge" data-attr-class="badge_cls">{{badge_text}}</span>
+	</div>
+
+	<div class="hz-body" style="padding: 20dp 22dp">
+		<div class="hz-notice warn">
+			<span class="hz-notice-dot"></span>
+			<span style="line-height: 18dp">
+				<span class="hz-notice-title">Open-source software — provided "as is".</span>
+				Hazor Burn is free, open-source software (GPL-3.0) provided without warranty of any kind.
+				Because laser controllers, firmwares, wiring, and axis orientations vary widely — and it is not possible to physically test every machine on the market — unexpected motion or laser behavior can occur on untested hardware.
+				<b style="color: ${white}">You are solely responsible for verifying your machine setup and operating it safely.</b>
+			</span>
+		</div>
+
+		<div class="hz-group" style="margin-top: 16dp">
+			<div class="hz-group-head">
+				<div class="hz-group-title"><span>Before your first run</span></div>
+				<span class="hz-t-hint">Essential safety checks</span>
+			</div>
+			<div class="hz-group-body">
+				<div style="padding: 6dp 0dp; border-bottom-width: 1dp; border-bottom-color: ${border}; line-height: 17dp">
+					<span class="hz-t-section">1. Machines without homing / limit switches:</span>
+					<span class="hz-t-body"> Manually move the laser head to your machine's <b style="color: ${white}">(0, 0) origin corner before powering the controller on</b>. Without homing switches, GRBL treats the power-on position as (0, 0).</span>
+				</div>
+				<div style="padding: 8dp 0dp; border-bottom-width: 1dp; border-bottom-color: ${border}; line-height: 17dp">
+					<span class="hz-t-section">2. Verify Jog directions first:</span>
+					<span class="hz-t-body"> With the laser off and the head away from frame limits, test small <b style="color: ${white}">Jog</b> moves (5–10 mm) in X and Y to confirm every axis moves in the direction and distance you expect.</span>
+				</div>
+				<div style="padding: 8dp 0dp; border-bottom-width: 1dp; border-bottom-color: ${border}; line-height: 17dp">
+					<span class="hz-t-section">3. Run Machine Calibration:</span>
+					<span class="hz-t-body"> After connecting a physical machine, use <b style="color: ${white}">Machine Calibration</b> (Machine panel, Manage Machines, or <em>Edit → Calibrate Machine</em>) to safely verify axis directions, home/zero position, and laser settings ($30–$32) without firing the beam.</span>
+				</div>
+				<div style="padding: 8dp 0dp; border-bottom-width: 1dp; border-bottom-color: ${border}; line-height: 17dp">
+					<span class="hz-t-section">4. Preview and Frame before burning:</span>
+					<span class="hz-t-body"> Inspect the toolpath in <b style="color: ${white}">Preview</b> (or <b style="color: ${white}">Virtual Machine</b>), run <b style="color: ${white}">Frame</b> to check bed clearance, and perform your first cut/engrave on scrap material at low power.</span>
+				</div>
+				<div style="padding: 8dp 0dp 2dp 0dp; line-height: 17dp">
+					<span class="hz-t-section">5. Never leave the laser unattended:</span>
+					<span class="hz-t-body"> Always wear wavelength-appropriate laser safety glasses, ensure proper ventilation, and keep physical access to your machine's emergency stop or power switch at all times.</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="hz-group" style="margin-top: 16dp" data-if="require_confirm">
+			<div class="hz-group-body">
+				<label class="hz-check">
+					<input type="checkbox" data-checked="acknowledged"/>
+					<span class="hz-check-box"><span class="hz-mark"></span></span>
+					<span class="hz-check-label" style="line-height: 18dp">I understand that Hazor Burn is open-source software not tested on all machines, and I accept full responsibility for verifying my machine setup and operating it safely.</span>
+				</label>
+			</div>
+		</div>
+	</div>
+
+	<div class="hz-footer">
+		<button class="hz-btn ghost" data-if="require_confirm" data-event-click="quit_app">Quit</button>
+		<button class="hz-btn" data-if="!require_confirm" data-event-click="open_calibration">Open Machine Calibration</button>
+		<div class="hz-fill"><span class="hz-footer-note" style="margin-left: 12dp">{{footer_note}}</span></div>
+		<button class="hz-btn primary" data-if="require_confirm" data-attrif-disabled="continue_disabled" data-event-click="accept_continue">I Understand, Continue</button>
+		<button class="hz-btn primary" data-if="!require_confirm" data-event-click="close_dialog">Close</button>
+	</div>
+</div>
+</body>
+</rml>

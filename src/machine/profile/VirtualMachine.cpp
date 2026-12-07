@@ -34,6 +34,7 @@ MachineProfile virtualMachineProfile()
     profile.hardware.source.spotDiameterUm = 100;
 
     profile.transport.kind = TransportKind::Virtual;
+    profile.calibration.verified = true;
 
     return profile;
 }

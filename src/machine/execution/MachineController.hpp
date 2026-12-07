@@ -111,6 +111,9 @@ public:
                                 const QHash<int, double>& firmwareBackup,
                                 const QHash<int, QString>& firmwareTextValues = {},
                                 const QHash<int, QString>& firmwareTextBackup = {});
+    // Marks the active profile's calibration flag verified in memory without
+    // tearing down an active connection.
+    void markCalibrationVerified();
 
     void connectToMachine();
     void disconnectFromMachine();

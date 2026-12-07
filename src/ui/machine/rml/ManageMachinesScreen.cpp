@@ -1,9 +1,11 @@
 #include "ui/machine/rml/ManageMachinesScreen.hpp"
 
 #include "geometry/Units.hpp"
+#include "machine/calibration/CalibrationHelpers.hpp"
 #include "machine/profile/MachineStore.hpp"
 #include "machine/profile/VirtualMachine.hpp"
 #include "ui/AppMessageDialog.hpp"
+#include "ui/machine/rml/MachineCalibrationScreen.hpp"
 #include "ui/machine/rml/MachineEditScreen.hpp"
 #include "ui/machine/rml/MachineWizardScreen.hpp"
 #include "ui/rmlui/RmlUiDialog.hpp"
@@ -59,6 +61,7 @@ void ManageMachinesScreen::bindModel(Rml::DataModelConstructor& constructor)
         handle.RegisterMember("badge_cls", &ManageMachineRow::badgeCls);
         handle.RegisterMember("is_active", &ManageMachineRow::isActive);
         handle.RegisterMember("is_virtual", &ManageMachineRow::isVirtual);
+        handle.RegisterMember("uncalibrated", &ManageMachineRow::uncalibrated);
         handle.RegisterMember("toggle_label", &ManageMachineRow::toggleLabel);
     }
     constructor.RegisterArray<Rml::Vector<ManageMachineRow>>();
@@ -70,6 +73,7 @@ void ManageMachinesScreen::bindModel(Rml::DataModelConstructor& constructor)
     constructor.BindEventCallback("toggle_connection", &ManageMachinesScreen::evToggleConnection, this);
     constructor.BindEventCallback("set_active", &ManageMachinesScreen::evSetActive, this);
     constructor.BindEventCallback("edit", &ManageMachinesScreen::evEdit, this);
+    constructor.BindEventCallback("calibrate", &ManageMachinesScreen::evCalibrate, this);
     constructor.BindEventCallback("reassociate", &ManageMachinesScreen::evReassociate, this);
     constructor.BindEventCallback("remove", &ManageMachinesScreen::evRemove, this);
     constructor.BindEventCallback("close_dialog", &ManageMachinesScreen::evClose, this);
@@ -107,6 +111,7 @@ void ManageMachinesScreen::rebuild()
         row.name = text(profile.name);
         row.isVirtual = isVirtual;
         row.isActive = isActive;
+        row.uncalibrated = machine::calibration::requiresCalibration(profile);
         row.detail = text(tr("%1  \xC2\xB7  %2 \xC3\x97 %3 mm")
             .arg(isVirtual ? tr("Simulated grblHAL") : tr("Diode Laser"))
             .arg(units::umToMm(profile.hardware.bed.widthUm), 0, 'f', 0)
@@ -174,6 +179,26 @@ void ManageMachinesScreen::openEdit(MachineId id)
     dialog->deleteLater();
 }
 
+void ManageMachinesScreen::openCalibrate(MachineId id)
+{
+    const MachineProfile* profile = MachineStore::instance().profileById(id);
+    if (!profile) return;
+    auto* screen = new MachineCalibrationScreen(*profile, m_controller);
+    connect(screen, &MachineCalibrationScreen::machineCalibrated, this,
+            [this](MachineId savedId, bool orientationChanged) {
+        refresh();
+        if (orientationChanged)
+            emit machineUpdated(savedId);
+    });
+    connect(screen, &MachineCalibrationScreen::requestSetActive, this,
+            [this](MachineId activeId) { emit machineSelected(activeId); });
+    connect(screen, &MachineCalibrationScreen::requestConnect, this,
+            [this]() { emit connectRequested(); });
+    auto* dialog = new RmlUiDialog(screen, nullptr);
+    dialog->exec();
+    dialog->deleteLater();
+}
+
 void ManageMachinesScreen::openReassociate(MachineId id)
 {
     const MachineProfile* profile = MachineStore::instance().profileById(id);
@@ -228,6 +253,14 @@ void ManageMachinesScreen::evEdit(Rml::DataModelHandle, Rml::Event&, const Rml::
     const int index = arguments[0].Get<int>(-1);
     if (index < 0 || index >= int(m_rowIds.size())) return;
     openEdit(m_rowIds[std::size_t(index)]);
+}
+
+void ManageMachinesScreen::evCalibrate(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+{
+    if (arguments.size() != 1) return;
+    const int index = arguments[0].Get<int>(-1);
+    if (index < 0 || index >= int(m_rowIds.size())) return;
+    openCalibrate(m_rowIds[std::size_t(index)]);
 }
 
 void ManageMachinesScreen::evReassociate(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
